@@ -1,0 +1,36 @@
+name: Run Linter and Formatter
+
+on:
+  push:
+    branches: ["main", "sandbox"]
+  pull_request:
+    branches: ["main", "sandbox"]
+
+jobs:
+  lint-and-format:
+    name: Lint & Format Check
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          version: "latest"
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install
+
+      - name: Install dependencies
+        run: uv sync --all-extras --dev
+
+      - name: Run Ruff Linter
+        # Verifica erros de estilo e bugs potenciais
+        run: uv run ruff check .
+
+      - name: Run Ruff Formatter
+        # Verifica se o código está formatado (não corrige, apenas avisa se estiver errado)
+        run: uv run ruff format --check .

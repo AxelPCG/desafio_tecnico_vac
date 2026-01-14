@@ -1,7 +1,91 @@
 [project]
 name = "desafio-tecnico-vac"
 version = "0.1.0"
-description = "Add your description here"
+description = "Pipeline de Engenharia de Dados com Spark, Postgres e MongoDB"
 readme = "README.md"
-requires-python = ">=3.13"
-dependencies = []
+requires-python = ">=3.12"
+dependencies = [
+    "Faker>=22.5.1",
+    "psycopg2-binary>=2.9.9",
+    "pymongo>=4.6.1",
+    "pandas>=2.2.0",
+    "pyspark>=3.5.0",
+    "delta-spark>=3.1.0",
+    "python-dotenv>=1.2.1",
+]
+
+# --- SUAS CONFIGURAÇÕES DE LINTER (DO EXEMPLO) ---
+
+[tool.ruff]
+line-length = 80
+target-version = "py39"
+
+[tool.ruff.lint]
+# Conjunto curado (evita o "ALL" ser excessivo)
+select = [
+  "E",   # pycodestyle (PEP8)
+  "W",   # pycodestyle warnings
+  "F",   # pyflakes
+  "I",   # isort (ordenação de imports)
+  "N",   # pep8-naming
+  "B",   # flake8-bugbear
+  "C4",  # comprehensions
+  "SIM", # simplify (com exceções abaixo)
+  "UP",  # pyupgrade (sugestões p/ versões mais novas)
+  "PT",
+  "RUF", # regras específicas do Ruff
+]
+
+preview = true
+
+# Ignora regras indesejadas
+ignore = [
+  "G004",    # f-string em logging
+  "SIM103",  # (desligada conforme pedido)
+  # Permite "else após return/break/continue"
+  "RET505",  # else after return
+  "RET506",  # else after raise
+  "RET507",  # else after continue
+  "RET508",  # else after break,
+  "D2",      # Ignore docstring formatting rules
+  "D3",      # Ignore docstring summary line rules
+  "D4",      # Ignore docstring content rules
+]
+
+extend-select = ["D100", "D101", "D102", "D103", "D104", "D105", "D107", "E301", "E302", "E303", "E304", "E305", "E306", "D202"]
+
+# Ignora arquivos __init__.py e diretório legacy
+exclude = ["**/__init__.py", "src/legacy/**", "**/legacy/**", "notebooks/**"]
+
+[tool.ruff.lint.isort]
+# Mantém padrão consistente de imports
+combine-as-imports = true
+force-sort-within-sections = true
+split-on-trailing-comma = true
+known-first-party = ["desafio_engenharia_dados"] 
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+preview = false
+
+[tool.mypy]
+python_version = "3.9"
+check_untyped_defs = true
+disallow_untyped_defs = true
+strict_optional = true
+no_implicit_optional = true
+warn_unused_ignores = true
+warn_return_any = true
+warn_redundant_casts = true
+warn_unused_configs = true
+ignore_missing_imports = false
+pretty = true
+show_error_codes = true
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.1.0",
+]
