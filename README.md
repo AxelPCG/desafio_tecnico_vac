@@ -42,7 +42,7 @@ graph TB
         PG --> ASSOC[associados]
         PG --> CONTAS[contas]
         PG --> MOVS[movimentacoes]
-        MONGO --> INTER[interacoes<br/>logs de usuário]
+        MONGO --> INTER[interacoes<br/>logs de usuários]
     end
     
     subgraph ETL["Pipeline ETL - PySpark"]
@@ -67,9 +67,9 @@ graph TB
     LOAD --> DELIVERY
     LOAD --> QUALITY
     
-    style Sources fill:#e1f5ff
-    style ETL fill:#fff4e1
-    style DataLake fill:#e8f5e9
+    style Sources fill:#1976d2,color:#fff
+    style ETL fill:#f57c00,color:#fff
+    style DataLake fill:#388e3c,color:#fff
 ```
 
 ### Camadas do Data Lake
@@ -84,46 +84,64 @@ graph TB
 ### Fluxo do Pipeline
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph Extract["Extract"]
         PG_READ[Leitura PostgreSQL<br/>via JDBC]
         MONGO_READ[Leitura MongoDB<br/>via PyMongo]
     end
     
-    subgraph Transform["Transform"]
+    subgraph TransformPG["Transform - PostgreSQL (Spark)"]
         JOIN[Join Relacional<br/>movimentacoes ↔ contas ↔ associados]
-        ANON[Anonimização<br/>SHA-256 CPF/Nome]
+        ANON_PG[Anonimização<br/>SHA-256 CPF/Nome]
         VALID[Validação<br/>Transações Suspeitas]
-        AGG[Agregações<br/>por tipo_conta/movimento]
+        AGG_PG[Agregações<br/>por tipo_conta/movimento]
+    end
+    
+    subgraph TransformMongo["Transform - MongoDB (Pandas)"]
+        ANON_MONGO[Anonimização<br/>SHA-256 CPF]
+        AGG_MONGO[Agregações<br/>por acao/plataforma]
     end
     
     subgraph Load["Load"]
         WRITE_SILVER[Silver<br/>Delta Lake]
         WRITE_GOLD[Gold<br/>Delta Lake]
+        WRITE_MONGO_SILVER[Silver MongoDB<br/>Parquet]
+        WRITE_MONGO_GOLD[Gold MongoDB<br/>Parquet]
         WRITE_CSV[Delivery<br/>CSV]
         WRITE_QUALITY[Quality<br/>CSV]
     end
     
     PG_READ --> JOIN
-    MONGO_READ --> ANON
-    JOIN --> ANON
-    ANON --> VALID
-    VALID --> AGG
+    JOIN --> ANON_PG
+    ANON_PG --> VALID
+    VALID --> AGG_PG
     VALID --> WRITE_SILVER
-    AGG --> WRITE_GOLD
-    AGG --> WRITE_CSV
+    AGG_PG --> WRITE_GOLD
+    AGG_PG --> WRITE_CSV
     VALID --> WRITE_QUALITY
     
-    style Extract fill:#e3f2fd
-    style Transform fill:#fff3e0
-    style Load fill:#e8f5e9
+    MONGO_READ --> ANON_MONGO
+    ANON_MONGO --> AGG_MONGO
+    ANON_MONGO --> WRITE_MONGO_SILVER
+    AGG_MONGO --> WRITE_MONGO_GOLD
+    
+    style Extract fill:#1976d2,color:#fff
+    style TransformPG fill:#f57c00,color:#fff
+    style TransformMongo fill:#f57c00,color:#fff
+    style Load fill:#388e3c,color:#fff
 ```
 
-O pipeline processa dados em três estágios principais:
+O pipeline processa dados em três estágios principais, com fluxos distintos para PostgreSQL e MongoDB:
 
-1. **Extract**: Leitura de PostgreSQL (JDBC) e MongoDB (PyMongo)
+**Fluxo PostgreSQL (Spark):**
+1. **Extract**: Leitura via JDBC
 2. **Transform**: Joins relacionais, anonimização SHA-256, validações de integridade e agregações
-3. **Load**: Persistência em Delta Lake (Silver/Gold) e CSV (Delivery/Quality)
+3. **Load**: Persistência em Delta Lake (Silver/Gold) e CSV
+
+**Fluxo MongoDB (Pandas):**
+1. **Extract**: Leitura via PyMongo
+2. **Transform**: Anonimização SHA-256 e agregações (processamento com Pandas)
+3. **Load**: Persistência em Parquet (Silver/Gold)
 
 ---
 
@@ -312,7 +330,7 @@ Coleção `interacoes` armazena logs de interação dos usuários:
 
 ### 5. Abordagem Híbrida para MongoDB
 
-**Motivação**: Incompatibilidade do conector oficial MongoDB-Spark com PySpark 4.x.
+**Motivação**: Limitações de compatibilidade e complexidade de configuração do conector oficial MongoDB-Spark.
 
 **Implementação**: Extração via PyMongo + processamento com Pandas, mantendo Spark apenas para dados relacionais.
 
