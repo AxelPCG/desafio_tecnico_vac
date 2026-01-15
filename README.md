@@ -25,12 +25,17 @@ project-root/
 ### Pré-requisitos
 
 - Docker e Docker Compose
-- Python 3.x
+- Python 3.12+
+- [uv](https://github.com/astral-sh/uv) (gerenciador de pacotes Python)
 
 ### Instalação
 
 1. Clone o repositório
-2. Instale as dependências:
+2. Instale as dependências com uv:
+   ```bash
+   uv sync
+   ```
+   Ou, se não tiver uv instalado:
    ```bash
    pip install -r requirements.txt
    ```
@@ -38,6 +43,38 @@ project-root/
    ```bash
    docker-compose up -d
    ```
+
+### Comandos de Desenvolvimento
+
+#### Lint e Formatação
+
+Se o `uv` estiver no PATH:
+```bash
+uv run ruff check . --fix
+uv run ruff format .
+```
+
+**Se o `uv` não estiver disponível no terminal integrado** (como no Cursor/VS Code), use uma das opções abaixo:
+
+**Opção 1: Usar Python do venv diretamente**
+```powershell
+.\.venv\Scripts\python.exe -m ruff check . --fix
+.\.venv\Scripts\python.exe -m ruff format .
+```
+
+**Opção 2: Usar scripts PowerShell**
+```powershell
+.\scripts\lint.ps1
+.\scripts\format.ps1
+.\scripts\check.ps1  # Executa lint e format juntos
+```
+
+**Opção 3: Usar Makefile (requer Make instalado)**
+```bash
+make lint
+make format
+make check
+```
 
 ## 📝 Notas
 
