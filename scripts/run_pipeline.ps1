@@ -32,9 +32,12 @@ Write-Host ""
 
 Write-Info "Verificando dependências..."
 
-# Verificar Python
-$pythonPath = ".venv\Scripts\python.exe"
-if (-not (Test-Path $pythonPath)) {
+# Verificar Python (detecção automática)
+if (Test-Path ".venv\Scripts\python.exe") {
+    $pythonPath = ".venv\Scripts\python.exe"
+} elseif (Test-Path ".venv\bin\python") {
+    $pythonPath = ".venv\bin\python"
+} else {
     Write-Error "Ambiente virtual não encontrado! Execute: uv sync"
     exit 1
 }
@@ -112,6 +115,7 @@ Write-Host ""
 
 $startTime = Get-Date
 
+# Pipeline não aceita argumentos CLI, usa output_path padrão "data_lake"
 & $pythonPath etl/jobs/pipeline.py
 
 $exitCode = $LASTEXITCODE

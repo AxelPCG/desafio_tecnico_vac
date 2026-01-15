@@ -3,9 +3,12 @@
 
 $ErrorActionPreference = "Stop"
 
-$venvPython = ".\.venv\Scripts\python.exe"
-
-if (-not (Test-Path $venvPython)) {
+# Detectar caminho do Python automaticamente
+if (Test-Path ".venv\Scripts\python.exe") {
+    $venvPython = ".venv\Scripts\python.exe"
+} elseif (Test-Path ".venv\bin\python") {
+    $venvPython = ".venv\bin\python"
+} else {
     Write-Host "Erro: Ambiente virtual não encontrado. Execute 'uv sync' primeiro." -ForegroundColor Red
     exit 1
 }
