@@ -1,0 +1,222 @@
+Desafio Técnico – Engenheiro de Dados | Vertical de Associação e Contas 
+Contexto
+A SiCooperative LTDA, está em processo de modernização da sua arquitetura de dados. Atualmente, os dados estão distribuídos entre sistemas relacionais e não relacionais, dificultando análises integradas e a construção de produtos de dados escaláveis.
+Você foi contratado para desenvolver uma pipeline de ingestão, transformação e disponibilização de dados que será utilizada como base para produtos analíticos e modelos preditivos. O objetivo é consolidar dados de associados, contas e movimentações financeiras em um Data Lake, garantindo qualidade, segurança e escalabilidade.
+ 
+Objetivo
+Construir uma solução de engenharia de dados que integre múltiplas fontes (relacionais e não relacionais), realize transformações com qualidade e segurança, e disponibilize os dados em formato analítico no Data Lake.
+ 
+ 
+
+ 
+
+Tarefas Obrigatórias
+1. Modelagem e Criação de Estrutura de Dados
+•	Criar as tabelas: Associado, Conta, Movimentação (estenda o modelo se achar necessário)
+•	Criar a estrutura do banco a ser ingerido, utilizando a tecnologia de sua preferência (MySQL, PostgreSQL).
+•	Inserir uma massa de dados fictícia nas tabelas, não precisa ser um volume tão grande.
+•	Utilizar a linguagem de programação de sua preferência.
+•	Utilizar MongoDB para armazenar dados semiestruturados (ex: histórico de interações do associado).
+•	Criar scripts de criação e inserção de dados fictícios.
+2. Pipeline de ETL com Databricks
+•	Utilizar PySpark no Databricks ou outro framework de processamento distribuído para Big Data (Ex: Hadoop, Spark, Flink, Storm) para:
+o	Ler dados das fontes (SQL e MongoDB).
+o	Realizar transformações (ex: agregações, anonimização, validações).
+o	Escrever um arquivo CSV em um diretório parametrizado pelo usuário.
+o	Escrever os dados também em formato Parquet ou Delta Lake.
+3. Qualidade e Segurança dos Dados
+•	Implementar validações de integridade (ex: movimentações com valores negativos).
+•	Aplicar anonimização de dados sensíveis (ex: CPF, nome).
+•	Criar logs de qualidade (ex: percentual de dados faltantes, duplicados).
+4. Documentação e Colaboração
+•	Documentar o pipeline, decisões técnicas e estrutura de dados em um README.
+•	Simular uma entrega para área de negócio com uma visão analítica dos dados (ex: movimentações por tipo de cartão).
+ 
+5. Automação e Testes
+•	Criar testes unitários para funções críticas do pipeline.
+•	Provisionar o ambiente com Docker (opcional).
+•	Criar um script de execução automatizada.
+•	Disponibilizar esse projeto em um repositório privado no seu GitHub.
+Bônus
+•	Criar um dashboard simples com estatísticas dos dados (pode ser em Power BI ou notebook).
+•	Implementar controle de versionamento dos dados no Data Lake.
+Entrega
+•	Projeto hospedado em repositório privado no GitHub.
+•	README com:
+o	Explicação das decisões técnicas.
+o	Instruções de execução.
+o	Pontos de melhoria e limitações.
+o	Dificuldades encontradas.
+ 
+ Avaliação de Soft Skills – Engenheiro de Dados Sênior
+1. Pensamento Criativo
+1.1 Como você costuma lidar com problemas complexos e pouco estruturados?
+a) Sigo procedimentos padrões, mesmo que não resolvam completamente.
+b) Espero que alguém mais experiente proponha uma solução.
+c) Tento adaptar soluções já conhecidas.
+d) Exploro novas abordagens e proponho ideias fora do convencional.
+ 
+1.2 Quando precisa propor uma solução para um problema novo, você:
+a) Pesquisa soluções prontas e aplica sem questionar.
+b) Evita se envolver em problemas fora da sua rotina.
+c) Consulta colegas e segue a sugestão mais comum.
+d) Busca referências, pensa fora da caixa e testa ideias inovadoras.
+ 
+1.3 Em projetos com limitações técnicas, você:
+a) Aceita as limitações e entrega o mínimo viável.
+b) Espera que a liderança resolva os entraves.
+c) Reaproveita soluções antigas mesmo que não sejam ideais.
+d) Propõe alternativas criativas que respeitam os limites e entregam valor.
+ 
+2. Comunicação Eficiente
+2.1 Como você garante que suas ideias sejam compreendidas por diferentes perfis da organização?
+a) Uso termos técnicos e espero que os outros acompanhem.
+b) Evito me comunicar com áreas não técnicas.
+c) Explico de forma simples, mas sem adaptar ao público.
+d) Adapto minha linguagem conforme o perfil do interlocutor.
+ 
+2.2 Ao apresentar um projeto técnico para uma área de negócio, você:
+a) Foca nos detalhes técnicos e ignora o impacto no negócio.
+b) Usa jargões técnicos para mostrar domínio.
+c) Resume o projeto sem contextualizar.
+d) Traduz os termos técnicos em impactos práticos e usa exemplos claros.
+ 
+2.3 Em reuniões com múltiplas áreas, você:
+a) Fala apenas quando solicitado.
+b) Usa linguagem técnica mesmo com público não técnico.
+c) Escuta, mas não contribui ativamente.
+d) Escuta ativamente, sintetiza informações e contribui com clareza.
+ 
+3. Pensamento Crítico
+3.1 Ao receber uma solicitação de dados que parece incorreta, o que você faz?
+a) Executo sem questionar.
+b) Informo que não é possível atender e encerro o assunto.
+c) Faço o que foi pedido, mas registro minha dúvida.
+d) Questiono com argumentos técnicos e proponho alternativas.
+ 
+3.2 Quando analisa um relatório com resultados inesperados, você:
+a) Assume que os dados estão errados.
+b) Ignora os resultados e segue com o plano.
+c) Compartilha os dados sem validação.
+d) Investiga as causas, valida os dados e considera múltiplas hipóteses.
+ 
+3.3 Diante de uma decisão técnica, você:
+a) Segue a opinião da maioria.
+b) Evita se posicionar.
+c) Decide com base na experiência pessoal.
+d) Avalia riscos, impactos e evidências antes de tomar uma posição.
+ 
+4. Negociação
+4.1 Como você age quando há conflito entre prioridades técnicas e demandas de negócio?
+a) Atende a demanda do negócio sem considerar impactos.
+b) Defende apenas o ponto de vista técnico.
+c) Evita o conflito e deixa que a liderança decida.
+d) Escuta ambas as partes e busca consenso.
+ 
+4.2 Ao negociar prazos com stakeholders, você:
+a) Aceita o prazo sem discutir.
+b) Rejeita o prazo sem oferecer alternativas.
+c) Tenta cumprir mesmo sabendo que não é viável.
+d) Apresenta justificativas claras e propõe alternativas.
+ 
+4.3 Quando há divergência de opinião em um projeto, você:
+a) Se afasta da discussão.
+b) Tenta impor sua visão.
+c) Aceita a decisão da maioria sem contribuir.
+d) Facilita o diálogo e constrói acordos.
+ 
+5. Gestão de Pessoas e Trabalho em Equipe
+5.1 Como você contribui para o desenvolvimento da equipe?
+a) Foco apenas nas minhas entregas.
+b) Compartilho conhecimento apenas quando solicitado.
+c) Ajudo pontualmente.
+d) Compartilho aprendizados e incentivo a colaboração.
+ 
+5.2 Em projetos colaborativos, você:
+a) Prefere trabalhar sozinho.
+b) Participa apenas das reuniões obrigatórias.
+c) Contribui quando tem tempo.
+d) Valoriza a diversidade de ideias e promove cooperação.
+ 
+5.3 Quando um colega tem dificuldades, você:
+a) Ignora para não se envolver.
+b) Sugere que procure ajuda com outra pessoa.
+c) Dá dicas rápidas sem se aprofundar.
+d) Oferece ajuda e compartilha conhecimento.
+ 
+6. Inteligência Emocional
+6.1 Como você reage diante de pressão ou mudanças inesperadas?
+a) Fica irritado e deixa isso transparecer.
+b) Evita lidar com a situação.
+c) Tenta manter a calma, mas se afasta.
+d) Reconhece as emoções e busca soluções com equilíbrio.
+ 
+6.2 Quando recebe feedback negativo, você:
+a) Fica na defensiva.
+b) Ignora o feedback.
+c) Aceita, mas não muda nada.
+d) Escuta, reflete e busca melhorar.
+ 
+6.3 Em situações de conflito, você:
+a) Evita o confronto.
+b) Reage emocionalmente.
+c) Tenta resolver sozinho.
+d) Escuta os envolvidos e busca soluções construtivas.
+ 
+7. Gestão do Tempo
+7.1 Como você organiza suas tarefas em projetos com múltiplas frentes?
+a) Faz tudo conforme aparece.
+b) Deixa as tarefas difíceis para depois.
+c) Usa listas, mas não revisa prioridades.
+d) Planeja, prioriza e revisa constantemente.
+ 
+7.2 Quando há sobrecarga de demandas, você:
+a) Tenta fazer tudo ao mesmo tempo.
+b) Ignora tarefas menos urgentes.
+c) Trabalha até tarde sem planejamento.
+d) Reavalia prioridades e comunica riscos.
+ 
+7.3 Para garantir produtividade, você:
+a) Trabalha sem pausas.
+b) Evita reuniões e interações.
+c) Faz multitarefa o tempo todo.
+d) Usa ferramentas de organização e reserva tempo para foco.
+ 
+8. Liderança
+8.1 Como você exerce influência em projetos mesmo sem cargo formal de liderança?
+a) Espera que alguém lidere.
+b) Dá opinião apenas quando solicitado.
+c) Faz seu trabalho sem se envolver.
+d) Toma iniciativa e engaja os demais.
+ 
+8.2 Quando percebe que o time está desmotivado, você:
+a) Ignora e foca nas suas tarefas.
+b) Reclama da situação.
+c) Espera que a liderança resolva.
+d) Escuta, propõe melhorias e incentiva o engajamento.
+ 
+8.3 Em decisões estratégicas, você:
+a) Evita se posicionar.
+b) Apoia a decisão mais popular.
+c) Foca apenas na execução.
+d) Contribui com visão técnica e promove alinhamento.
+ 
+9. Adaptabilidade
+9.1 Como você lida com mudanças de tecnologia ou processos na empresa?
+a) Resiste às mudanças.
+b) Aceita com dificuldade.
+c) Se adapta lentamente.
+d) Encaro como oportunidade de aprendizado.
+ 
+9.2 Quando precisa aprender uma nova ferramenta rapidamente, você:
+a) Espera por treinamento formal.
+b) Pede ajuda para alguém fazer por você.
+c) Aprende superficialmente.
+d) Estuda, testa e aplica o conhecimento.
+ 
+9.3 Em ambientes dinâmicos, você:
+a) Prefere estabilidade.
+b) Se sente inseguro com mudanças.
+c) Tenta se adaptar sem muito envolvimento.
+ d) Se adapta com agilidade, mantendo a qualidade.
+
