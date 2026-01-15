@@ -66,10 +66,6 @@ graph TB
     LOAD --> GOLD
     LOAD --> DELIVERY
     LOAD --> QUALITY
-    
-    style Sources fill:#1976d2,color:#fff
-    style ETL fill:#f57c00,color:#fff
-    style DataLake fill:#388e3c,color:#fff
 ```
 
 ### Camadas do Data Lake
@@ -91,22 +87,22 @@ flowchart TB
     end
     
     subgraph TransformPG["Transform - PostgreSQL (Spark)"]
-        JOIN[Join Relacional<br/>movimentacoes ↔ contas ↔ associados]
+        JOIN[Join Relacional<br/>mov ↔ contas ↔ assoc]
         ANON_PG[Anonimização<br/>SHA-256 CPF/Nome]
         VALID[Validação<br/>Transações Suspeitas]
-        AGG_PG[Agregações<br/>por tipo_conta/movimento]
+        AGG_PG[Agregações<br/>tipo_conta/movimento]
     end
     
     subgraph TransformMongo["Transform - MongoDB (Pandas)"]
         ANON_MONGO[Anonimização<br/>SHA-256 CPF]
-        AGG_MONGO[Agregações<br/>por acao/plataforma]
+        AGG_MONGO[Agregações<br/>acao/plataforma]
     end
     
     subgraph Load["Load"]
         WRITE_SILVER[Silver<br/>Delta Lake]
         WRITE_GOLD[Gold<br/>Delta Lake]
-        WRITE_MONGO_SILVER[Silver MongoDB<br/>Parquet]
-        WRITE_MONGO_GOLD[Gold MongoDB<br/>Parquet]
+        WRITE_MONGO_SILVER[MongoDB Silver<br/>Parquet]
+        WRITE_MONGO_GOLD[MongoDB Gold<br/>Parquet]
         WRITE_CSV[Delivery<br/>CSV]
         WRITE_QUALITY[Quality<br/>CSV]
     end
@@ -125,10 +121,20 @@ flowchart TB
     ANON_MONGO --> WRITE_MONGO_SILVER
     AGG_MONGO --> WRITE_MONGO_GOLD
     
-    style Extract fill:#1976d2,color:#fff
-    style TransformPG fill:#f57c00,color:#fff
-    style TransformMongo fill:#f57c00,color:#fff
-    style Load fill:#388e3c,color:#fff
+    style PG_READ fill:#1976d2,color:#fff
+    style MONGO_READ fill:#1976d2,color:#fff
+    style JOIN fill:#f57c00,color:#fff
+    style ANON_PG fill:#f57c00,color:#fff
+    style VALID fill:#f57c00,color:#fff
+    style AGG_PG fill:#f57c00,color:#fff
+    style ANON_MONGO fill:#f57c00,color:#fff
+    style AGG_MONGO fill:#f57c00,color:#fff
+    style WRITE_SILVER fill:#388e3c,color:#fff
+    style WRITE_GOLD fill:#388e3c,color:#fff
+    style WRITE_MONGO_SILVER fill:#388e3c,color:#fff
+    style WRITE_MONGO_GOLD fill:#388e3c,color:#fff
+    style WRITE_CSV fill:#388e3c,color:#fff
+    style WRITE_QUALITY fill:#388e3c,color:#fff
 ```
 
 O pipeline processa dados em três estágios principais, com fluxos distintos para PostgreSQL e MongoDB:
