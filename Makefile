@@ -1,4 +1,4 @@
-.PHONY: help lint format check install sync
+.PHONY: help lint format check install sync test
 
 help:
 	@echo "Comandos disponíveis:"
@@ -7,6 +7,7 @@ help:
 	@echo "  make lint     - Executa ruff check"
 	@echo "  make format   - Formata código com ruff"
 	@echo "  make check    - Executa lint e format"
+	@echo "  make test     - Executa testes com pytest"
 
 install:
 	uv sync
@@ -22,3 +23,6 @@ format:
 
 check: lint format
 	@echo "Lint e format concluídos!"
+
+test:
+	.venv\Scripts\python.exe -m pytest etl/tests
