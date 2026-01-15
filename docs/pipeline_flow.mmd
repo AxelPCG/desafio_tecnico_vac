@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph Extract["Extract"]
+        PG_READ[Leitura PostgreSQL<br/>via JDBC]
+        MONGO_READ[Leitura MongoDB<br/>via PyMongo]
+    end
+    
+    subgraph Transform["Transform"]
+        JOIN[Join Relacional<br/>movimentacoes ↔ contas ↔ associados]
+        ANON[Anonimização<br/>SHA-256 CPF/Nome]
+        VALID[Validação<br/>Transações Suspeitas]
+        AGG[Agregações<br/>por tipo_conta/movimento]
+    end
+    
+    subgraph Load["Load"]
+        WRITE_SILVER[Silver<br/>Delta Lake]
+        WRITE_GOLD[Gold<br/>Delta Lake]
+        WRITE_CSV[Delivery<br/>CSV]
+        WRITE_QUALITY[Quality<br/>CSV]
+    end
+    
+    PG_READ --> JOIN
+    MONGO_READ --> ANON
+    JOIN --> ANON
+    ANON --> VALID
+    VALID --> AGG
+    VALID --> WRITE_SILVER
+    AGG --> WRITE_GOLD
+    AGG --> WRITE_CSV
+    VALID --> WRITE_QUALITY
+    
+    style Extract fill:#e3f2fd
+    style Transform fill:#fff3e0
+    style Load fill:#e8f5e9

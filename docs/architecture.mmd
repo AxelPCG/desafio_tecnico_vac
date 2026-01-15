@@ -1,0 +1,36 @@
+graph TB
+    subgraph Sources["Fontes de Dados"]
+        PG[(PostgreSQL)]
+        MONGO[(MongoDB)]
+        
+        PG --> ASSOC[associados]
+        PG --> CONTAS[contas]
+        PG --> MOVS[movimentacoes]
+        MONGO --> INTER[interacoes<br/>logs de usuário]
+    end
+    
+    subgraph ETL["Pipeline ETL - PySpark"]
+        EXTRACT[EXTRACT<br/>Bronze Layer]
+        TRANSFORM[TRANSFORM<br/>Silver Layer]
+        LOAD[LOAD<br/>Gold/Delivery]
+        
+        EXTRACT --> TRANSFORM
+        TRANSFORM --> LOAD
+    end
+    
+    subgraph DataLake["Data Lake"]
+        SILVER[Silver<br/>Delta Lake<br/>Particionado]
+        GOLD[Gold<br/>Delta Lake<br/>Agregações]
+        DELIVERY[Delivery<br/>CSV<br/>Relatórios]
+        QUALITY[Quality<br/>CSV<br/>Métricas]
+    end
+    
+    Sources --> EXTRACT
+    LOAD --> SILVER
+    LOAD --> GOLD
+    LOAD --> DELIVERY
+    LOAD --> QUALITY
+    
+    style Sources fill:#e1f5ff
+    style ETL fill:#fff4e1
+    style DataLake fill:#e8f5e9

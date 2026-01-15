@@ -1,0 +1,31 @@
+erDiagram
+    associados ||--o{ contas : "possui"
+    contas ||--o{ movimentacoes : "tem"
+    
+    associados {
+        int id PK
+        string nome
+        string sobrenome
+        string cpf UK
+        string email
+        date data_nascimento
+        timestamp created_at
+    }
+    
+    contas {
+        int id PK
+        int id_associado FK
+        string tipo_conta
+        string agencia
+        string numero_conta UK
+        timestamp created_at
+    }
+    
+    movimentacoes {
+        int id PK
+        int id_conta FK
+        string tipo_movimento
+        decimal valor
+        timestamp data_movimento
+        text descricao
+    }

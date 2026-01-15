@@ -19,9 +19,13 @@ import pandas as pd
 ROOT_DIR = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
+from pyspark.sql import SparkSession
+
+from etl.utils.spark_config import get_spark_session
+
 
 def load_gold_transacoes() -> pd.DataFrame:
-    """Carrega dados agregados de transações da camada Gold."""
+    """Carrega dados agregados de transações da camada Gold (Delta Lake)."""
     gold_path = ROOT_DIR / "data_lake" / "gold" / "analitico_transacoes"
 
     if not gold_path.exists():
@@ -30,7 +34,13 @@ def load_gold_transacoes() -> pd.DataFrame:
             "Execute o pipeline primeiro: python etl/jobs/pipeline.py"
         )
 
-    return pd.read_parquet(gold_path)
+    # Delta Lake: usar Spark para ler corretamente
+    spark = get_spark_session("Dashboard")
+    try:
+        df_spark = spark.read.format("delta").load(str(gold_path))
+        return df_spark.toPandas()
+    finally:
+        spark.stop()
 
 
 def load_gold_interacoes() -> pd.DataFrame:

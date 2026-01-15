@@ -9,12 +9,13 @@ Implementa métricas de qualidade de dados conforme requisitos do desafio:
 
 from dataclasses import dataclass
 from datetime import datetime
-import logging
 
 import pandas as pd
 from pyspark.sql import DataFrame
 
-logger = logging.getLogger(__name__)
+from etl.utils.logging import get_logger
+
+logger = get_logger(__name__)
 
 
 @dataclass
@@ -127,7 +128,7 @@ def log_quality_report(metrics: QualityMetrics) -> None:
     logger.info(f"Duplicatas: {metrics.duplicate_percentage}%")
     logger.info("Nulos por coluna:")
     for col, pct in metrics.null_percentages.items():
-        status = "⚠️" if pct > 5 else "✓"
+        status = "[WARN]" if pct > 5 else "[OK]"
         logger.info(f"  {status} {col}: {pct}%")
     logger.info("=" * 60)
 
