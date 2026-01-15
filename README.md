@@ -33,7 +33,40 @@ Este projeto implementa um pipeline ETL completo para modernização da arquitet
 
 A solução segue o padrão Medallion Architecture, organizando dados em camadas progressivamente refinadas:
 
-![Arquitetura do Sistema](docs/architecture.mmd)
+```mermaid
+graph TB
+    subgraph Sources["Fontes de Dados"]
+        PG[(PostgreSQL)]
+        MONGO[(MongoDB)]
+        
+        PG --> ASSOC[associados]
+        PG --> CONTAS[contas]
+        PG --> MOVS[movimentacoes]
+        MONGO --> INTER[interacoes<br/>logs de usuários]
+    end
+    
+    subgraph ETL["Pipeline ETL - PySpark"]
+        EXTRACT[EXTRACT<br/>Bronze Layer]
+        TRANSFORM[TRANSFORM<br/>Silver Layer]
+        LOAD[LOAD<br/>Gold/Delivery]
+        
+        EXTRACT --> TRANSFORM
+        TRANSFORM --> LOAD
+    end
+    
+    subgraph DataLake["Data Lake"]
+        SILVER[Silver<br/>Delta Lake<br/>Particionado]
+        GOLD[Gold<br/>Delta Lake<br/>Agregações]
+        DELIVERY[Delivery<br/>CSV<br/>Relatórios]
+        QUALITY[Quality<br/>CSV<br/>Métricas]
+    end
+    
+    Sources --> EXTRACT
+    LOAD --> SILVER
+    LOAD --> GOLD
+    LOAD --> DELIVERY
+    LOAD --> QUALITY
+```
 
 ### Camadas do Data Lake
 
@@ -46,13 +79,75 @@ A solução segue o padrão Medallion Architecture, organizando dados em camadas
 
 ### Fluxo do Pipeline
 
-![Fluxo do Pipeline](docs/pipeline_flow.mmd)
+```mermaid
+flowchart TB
+    subgraph Extract["Extract"]
+        PG_READ[Leitura PostgreSQL<br/>via JDBC]
+        MONGO_READ[Leitura MongoDB<br/>via PyMongo]
+    end
+    
+    subgraph TransformPG["Transform - PostgreSQL (Spark)"]
+        JOIN[Join Relacional<br/>mov ↔ contas ↔ assoc]
+        ANON_PG[Anonimização<br/>SHA-256 CPF/Nome]
+        VALID[Validação<br/>Transações Suspeitas]
+        AGG_PG[Agregações<br/>tipo_conta/movimento]
+    end
+    
+    subgraph TransformMongo["Transform - MongoDB (Pandas)"]
+        ANON_MONGO[Anonimização<br/>SHA-256 CPF]
+        AGG_MONGO[Agregações<br/>acao/plataforma]
+    end
+    
+    subgraph Load["Load"]
+        WRITE_SILVER[Silver<br/>Delta Lake]
+        WRITE_GOLD[Gold<br/>Delta Lake]
+        WRITE_MONGO_SILVER[MongoDB Silver<br/>Parquet]
+        WRITE_MONGO_GOLD[MongoDB Gold<br/>Parquet]
+        WRITE_CSV[Delivery<br/>CSV]
+        WRITE_QUALITY[Quality<br/>CSV]
+    end
+    
+    PG_READ --> JOIN
+    JOIN --> ANON_PG
+    ANON_PG --> VALID
+    VALID --> AGG_PG
+    VALID --> WRITE_SILVER
+    AGG_PG --> WRITE_GOLD
+    AGG_PG --> WRITE_CSV
+    VALID --> WRITE_QUALITY
+    
+    MONGO_READ --> ANON_MONGO
+    ANON_MONGO --> AGG_MONGO
+    ANON_MONGO --> WRITE_MONGO_SILVER
+    AGG_MONGO --> WRITE_MONGO_GOLD
+    
+    style PG_READ fill:#1976d2,color:#fff
+    style MONGO_READ fill:#1976d2,color:#fff
+    style JOIN fill:#f57c00,color:#fff
+    style ANON_PG fill:#f57c00,color:#fff
+    style VALID fill:#f57c00,color:#fff
+    style AGG_PG fill:#f57c00,color:#fff
+    style ANON_MONGO fill:#f57c00,color:#fff
+    style AGG_MONGO fill:#f57c00,color:#fff
+    style WRITE_SILVER fill:#388e3c,color:#fff
+    style WRITE_GOLD fill:#388e3c,color:#fff
+    style WRITE_MONGO_SILVER fill:#388e3c,color:#fff
+    style WRITE_MONGO_GOLD fill:#388e3c,color:#fff
+    style WRITE_CSV fill:#388e3c,color:#fff
+    style WRITE_QUALITY fill:#388e3c,color:#fff
+```
 
-O pipeline processa dados em três estágios principais:
+O pipeline processa dados em três estágios principais, com fluxos distintos para PostgreSQL e MongoDB:
 
-1. **Extract**: Leitura de PostgreSQL (JDBC) e MongoDB (PyMongo)
+**Fluxo PostgreSQL (Spark):**
+1. **Extract**: Leitura via JDBC
 2. **Transform**: Joins relacionais, anonimização SHA-256, validações de integridade e agregações
-3. **Load**: Persistência em Delta Lake (Silver/Gold) e CSV (Delivery/Quality)
+3. **Load**: Persistência em Delta Lake (Silver/Gold) e CSV
+
+**Fluxo MongoDB (Pandas):**
+1. **Extract**: Leitura via PyMongo
+2. **Transform**: Anonimização SHA-256 e agregações (processamento com Pandas)
+3. **Load**: Persistência em Parquet (Silver/Gold)
 
 ---
 
@@ -136,7 +231,39 @@ desafio_tecnico_vac/
 
 ### Modelo Relacional (PostgreSQL)
 
-![Modelo de Dados](docs/data_model.mmd)
+```mermaid
+erDiagram
+    associados ||--o{ contas : "possui"
+    contas ||--o{ movimentacoes : "tem"
+    
+    associados {
+        int id PK
+        string nome
+        string sobrenome
+        string cpf UK
+        string email
+        date data_nascimento
+        timestamp created_at
+    }
+    
+    contas {
+        int id PK
+        int id_associado FK
+        string tipo_conta
+        string agencia
+        string numero_conta UK
+        timestamp created_at
+    }
+    
+    movimentacoes {
+        int id PK
+        int id_conta FK
+        string tipo_movimento
+        decimal valor
+        timestamp data_movimento
+        text descricao
+    }
+```
 
 **Entidades principais:**
 
@@ -209,7 +336,7 @@ Coleção `interacoes` armazena logs de interação dos usuários:
 
 ### 5. Abordagem Híbrida para MongoDB
 
-**Motivação**: Incompatibilidade do conector oficial MongoDB-Spark com PySpark 4.x.
+**Motivação**: Limitações de compatibilidade e complexidade de configuração do conector oficial MongoDB-Spark.
 
 **Implementação**: Extração via PyMongo + processamento com Pandas, mantendo Spark apenas para dados relacionais.
 
