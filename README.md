@@ -33,7 +33,44 @@ Este projeto implementa um pipeline ETL completo para modernização da arquitet
 
 A solução segue o padrão Medallion Architecture, organizando dados em camadas progressivamente refinadas:
 
-![Arquitetura do Sistema](docs/architecture.mmd)
+```mermaid
+graph TB
+    subgraph Sources["Fontes de Dados"]
+        PG[(PostgreSQL)]
+        MONGO[(MongoDB)]
+        
+        PG --> ASSOC[associados]
+        PG --> CONTAS[contas]
+        PG --> MOVS[movimentacoes]
+        MONGO --> INTER[interacoes<br/>logs de usuário]
+    end
+    
+    subgraph ETL["Pipeline ETL - PySpark"]
+        EXTRACT[EXTRACT<br/>Bronze Layer]
+        TRANSFORM[TRANSFORM<br/>Silver Layer]
+        LOAD[LOAD<br/>Gold/Delivery]
+        
+        EXTRACT --> TRANSFORM
+        TRANSFORM --> LOAD
+    end
+    
+    subgraph DataLake["Data Lake"]
+        SILVER[Silver<br/>Delta Lake<br/>Particionado]
+        GOLD[Gold<br/>Delta Lake<br/>Agregações]
+        DELIVERY[Delivery<br/>CSV<br/>Relatórios]
+        QUALITY[Quality<br/>CSV<br/>Métricas]
+    end
+    
+    Sources --> EXTRACT
+    LOAD --> SILVER
+    LOAD --> GOLD
+    LOAD --> DELIVERY
+    LOAD --> QUALITY
+    
+    style Sources fill:#e1f5ff
+    style ETL fill:#fff4e1
+    style DataLake fill:#e8f5e9
+```
 
 ### Camadas do Data Lake
 
@@ -46,7 +83,41 @@ A solução segue o padrão Medallion Architecture, organizando dados em camadas
 
 ### Fluxo do Pipeline
 
-![Fluxo do Pipeline](docs/pipeline_flow.mmd)
+```mermaid
+flowchart LR
+    subgraph Extract["Extract"]
+        PG_READ[Leitura PostgreSQL<br/>via JDBC]
+        MONGO_READ[Leitura MongoDB<br/>via PyMongo]
+    end
+    
+    subgraph Transform["Transform"]
+        JOIN[Join Relacional<br/>movimentacoes ↔ contas ↔ associados]
+        ANON[Anonimização<br/>SHA-256 CPF/Nome]
+        VALID[Validação<br/>Transações Suspeitas]
+        AGG[Agregações<br/>por tipo_conta/movimento]
+    end
+    
+    subgraph Load["Load"]
+        WRITE_SILVER[Silver<br/>Delta Lake]
+        WRITE_GOLD[Gold<br/>Delta Lake]
+        WRITE_CSV[Delivery<br/>CSV]
+        WRITE_QUALITY[Quality<br/>CSV]
+    end
+    
+    PG_READ --> JOIN
+    MONGO_READ --> ANON
+    JOIN --> ANON
+    ANON --> VALID
+    VALID --> AGG
+    VALID --> WRITE_SILVER
+    AGG --> WRITE_GOLD
+    AGG --> WRITE_CSV
+    VALID --> WRITE_QUALITY
+    
+    style Extract fill:#e3f2fd
+    style Transform fill:#fff3e0
+    style Load fill:#e8f5e9
+```
 
 O pipeline processa dados em três estágios principais:
 
@@ -136,7 +207,39 @@ desafio_tecnico_vac/
 
 ### Modelo Relacional (PostgreSQL)
 
-![Modelo de Dados](docs/data_model.mmd)
+```mermaid
+erDiagram
+    associados ||--o{ contas : "possui"
+    contas ||--o{ movimentacoes : "tem"
+    
+    associados {
+        int id PK
+        string nome
+        string sobrenome
+        string cpf UK
+        string email
+        date data_nascimento
+        timestamp created_at
+    }
+    
+    contas {
+        int id PK
+        int id_associado FK
+        string tipo_conta
+        string agencia
+        string numero_conta UK
+        timestamp created_at
+    }
+    
+    movimentacoes {
+        int id PK
+        int id_conta FK
+        string tipo_movimento
+        decimal valor
+        timestamp data_movimento
+        text descricao
+    }
+```
 
 **Entidades principais:**
 
