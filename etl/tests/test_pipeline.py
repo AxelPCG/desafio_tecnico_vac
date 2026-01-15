@@ -20,16 +20,32 @@ from pyspark.sql.types import (
 )
 import pytest
 
-from etl.jobs.pipeline import (
+from etl.jobs.transformation import (
     create_gold_layer,
     create_mongo_gold_pandas,
     transform_silver,
 )
+from etl.utils.spark_config import setup_windows_environment
 
 
 @pytest.fixture(scope="session")
 def spark():
     """Cria uma sessão Spark leve para testes."""
+    import os
+    import shutil
+
+    # Configurar ambiente Windows antes de criar SparkSession
+    setup_windows_environment()
+
+    # Verificar se Java está disponível após setup
+    if "JAVA_HOME" not in os.environ and not shutil.which("java"):
+        import pytest
+
+        pytest.skip(
+            "Java não encontrado. Instale JDK 11 ou 17 e configure JAVA_HOME "
+            "ou adicione Java ao PATH para executar testes que usam Spark."
+        )
+
     return (
         SparkSession.builder.master("local[1]")
         .appName("TestSicoopETL")

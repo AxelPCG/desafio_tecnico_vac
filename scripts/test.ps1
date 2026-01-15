@@ -3,15 +3,18 @@
 
 $ErrorActionPreference = "Stop"
 
-$venvPython = ".\.venv\Scripts\python.exe"
-
-if (-not (Test-Path $venvPython)) {
+# Detectar caminho do Python automaticamente
+if (Test-Path ".venv\Scripts\python.exe") {
+    $venvPython = ".venv\Scripts\python.exe"
+} elseif (Test-Path ".venv\bin\python") {
+    $venvPython = ".venv\bin\python"
+} else {
     Write-Host "Erro: Ambiente virtual não encontrado. Execute 'uv sync' primeiro." -ForegroundColor Red
     exit 1
 }
 
 # Verifica se pytest está instalado
-$pytestCheck = & $venvPython -m pytest --version 2>&1
+& $venvPython -m pytest --version 2>&1 | Out-Null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Erro: pytest não está instalado. Execute 'uv sync' primeiro." -ForegroundColor Red
     exit 1
