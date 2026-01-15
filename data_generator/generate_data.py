@@ -9,23 +9,32 @@ them with synthetic data for testing purposes.
 Copyright (c) 2026 Axel
 """
 
-import logging
 import os
+from pathlib import Path
 import random
+import sys
 
 from dotenv import load_dotenv
 from faker import Faker
 import psycopg2
 from pymongo import MongoClient
 
+# Adicionar raiz ao path para imports
+ROOT_DIR = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT_DIR))
+
+# Importar módulo de logging estruturado
+from etl.utils.logging import (  # noqa: E402
+    get_logger,
+    setup_data_generator_logging,
+)
+
 # Carrega variáveis de ambiente do arquivo .env se existir
 load_dotenv()
 
-# Configuração de Logs
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
-)
-logger = logging.getLogger(__name__)
+# Configuração de Logs Estruturado
+setup_data_generator_logging(level="INFO")
+logger = get_logger(__name__)
 
 # Configurações Defaults (Coincidem com docker-compose.yml)
 DEFAULT_DB_HOST = "localhost"
