@@ -13,6 +13,19 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/detect_env.sh"
 
+# Detectar comando docker compose (novo) vs docker-compose (legado)
+detect_docker_compose() {
+    if command -v docker &> /dev/null && docker compose version &> /dev/null; then
+        echo "docker compose"
+    elif command -v docker-compose &> /dev/null; then
+        echo "docker-compose"
+    else
+        echo ""
+    fi
+}
+
+DOCKER_COMPOSE_CMD=$(detect_docker_compose)
+
 # Parse de argumentos
 GENERATE_DATA=false
 SKIP_DOCKER=false
@@ -84,12 +97,23 @@ fi
 if [ "$SKIP_DOCKER" = false ]; then
     info "Verificando containers Docker..."
     
+    # Verificar se Docker Compose está disponível
+    if [ -z "$DOCKER_COMPOSE_CMD" ]; then
+        error "Docker Compose não encontrado!"
+        echo ""
+        echo "Instale o Docker seguindo as instruções em:"
+        echo "  https://docs.docker.com/get-docker/"
+        echo ""
+        echo "Ou execute com --skip-docker se os bancos já estiverem rodando."
+        exit 1
+    fi
+    
     POSTGRES_RUNNING=$(docker ps --filter "name=sicoop_postgres" --format "{{.Names}}" 2>/dev/null || echo "")
     MONGO_RUNNING=$(docker ps --filter "name=sicoop_mongo" --format "{{.Names}}" 2>/dev/null || echo "")
     
     if [ -z "$POSTGRES_RUNNING" ] || [ -z "$MONGO_RUNNING" ]; then
         warning "Containers não estão rodando. Iniciando..."
-        docker-compose up -d
+        $DOCKER_COMPOSE_CMD up -d
         
         info "Aguardando containers ficarem healthy (30s)..."
         sleep 30
