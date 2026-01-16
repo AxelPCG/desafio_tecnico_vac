@@ -394,10 +394,67 @@ Coleção `interacoes` armazena logs de interação dos usuários:
 
 ### Pré-requisitos
 
-- **Docker** e **Docker Compose**
-- **Python 3.12+**
-- **Java JDK 11 ou 17** (para PySpark)
-- **uv** (recomendado) ou pip
+#### Obrigatórios
+
+| Ferramenta | Versão Mínima | Link de Instalação |
+|------------|---------------|-------------------|
+| **Python** | 3.12+ | [python.org](https://www.python.org/downloads/) |
+| **Docker** | 20.10+ | [docs.docker.com](https://docs.docker.com/get-docker/) |
+| **Docker Compose** | 2.0+ | Incluído no Docker Desktop |
+| **uv** | 0.4+ | [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) |
+
+#### Opcionais (para melhor performance)
+
+| Ferramenta | Versão | Link de Instalação | Observação |
+|------------|--------|-------------------|------------|
+| **Java JDK** | 11 ou 17 | [adoptium.net](https://adoptium.net/) | Se não instalado, o pipeline configura automaticamente |
+
+#### Instalação Rápida das Dependências
+
+<details>
+<summary><b>Linux (Ubuntu/Debian)</b></summary>
+
+```bash
+# Docker
+curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER
+# Faça logout e login novamente para aplicar
+
+# uv (gerenciador de pacotes Python)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Java (opcional)
+sudo apt install openjdk-17-jdk-headless
+```
+</details>
+
+<details>
+<summary><b>macOS</b></summary>
+
+```bash
+# Docker Desktop
+brew install --cask docker
+
+# uv
+brew install uv
+
+# Java (opcional)
+brew install openjdk@17
+```
+</details>
+
+<details>
+<summary><b>Windows</b></summary>
+
+```powershell
+# Docker Desktop - baixar de https://docs.docker.com/desktop/install/windows/
+
+# uv
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+
+# Java (opcional) - baixar de https://adoptium.net/
+```
+</details>
 
 ### Instalação
 
@@ -439,10 +496,11 @@ chmod +x scripts/*.sh
 
 ```bash
 # 1. Inicie a infraestrutura
-docker-compose up -d
+docker compose up -d      # Docker Compose V2
+# ou: docker-compose up -d  # Docker Compose V1 (legado)
 
 # 2. Aguarde containers ficarem saudáveis (~30 segundos)
-docker-compose ps
+docker compose ps
 
 # 3. Gere dados sintéticos
 uv run python data_generator/generate_data.py

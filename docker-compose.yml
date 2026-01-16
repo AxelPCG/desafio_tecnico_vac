@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # Banco Relacional (PostgreSQL) - Armazena Associados, Contas e Movimentações
   postgres:
