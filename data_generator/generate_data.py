@@ -3,10 +3,9 @@ Filename: generate_data.py
 Created Date: Wednesday, January 14th 2026, 5:06:59 pm
 Author: Axel Patrick Chepanski Gonzaga
 
-This module provides functions to create database schemas and populate
-them with synthetic data for testing purposes.
-
-Copyright (c) 2026 Axel
+Este script gera dados sintéticos
+para popular bancos de dados PostgreSQL e MongoDB.
+Utiliza a biblioteca Faker para criar dados realistas.
 """
 
 import os

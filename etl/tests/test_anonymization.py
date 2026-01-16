@@ -1,6 +1,9 @@
 """
-Testes unitários para funções de anonimização.
+Filename: test_anonymization.py
+Created Date: Friday, January 16th 2026, 5:06:59 pm
+Author: Axel Patrick Chepanski Gonzaga
 
+Testes unitários para funções de anonimização.
 Testa a anonimização de dados sensíveis (CPF, Nome) usando SHA-256
 conforme requisitos de LGPD.
 """

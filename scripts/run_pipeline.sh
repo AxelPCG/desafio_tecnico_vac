@@ -17,6 +17,7 @@ source "$SCRIPT_DIR/detect_env.sh"
 GENERATE_DATA=false
 SKIP_DOCKER=false
 OUTPUT_PATH="data_lake"
+CSV_PATH=""
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -32,9 +33,13 @@ while [[ $# -gt 0 ]]; do
             OUTPUT_PATH="$2"
             shift 2
             ;;
+        --csv-path|-c)
+            CSV_PATH="$2"
+            shift 2
+            ;;
         *)
             echo "Opção desconhecida: $1" >&2
-            echo "Uso: $0 [--generate-data] [--skip-docker] [--output-path PATH]" >&2
+            echo "Uso: $0 [--generate-data] [--skip-docker] [--output-path PATH] [--csv-path PATH]" >&2
             exit 1
             ;;
     esac
@@ -136,8 +141,17 @@ echo ""
 
 START_TIME=$(date +%s)
 
-# Pipeline não aceita argumentos CLI, usa output_path padrão "data_lake"
-"$PYTHON_VENV" etl/jobs/pipeline.py
+# Construir argumentos do pipeline
+PIPELINE_ARGS="--output-path $OUTPUT_PATH"
+
+if [ -n "$CSV_PATH" ]; then
+    PIPELINE_ARGS="$PIPELINE_ARGS --csv-path $CSV_PATH"
+    info "CSV será salvo em: $CSV_PATH"
+fi
+
+info "Executando: $PYTHON_VENV -m etl.jobs.pipeline $PIPELINE_ARGS"
+
+"$PYTHON_VENV" -m etl.jobs.pipeline $PIPELINE_ARGS
 
 EXIT_CODE=$?
 END_TIME=$(date +%s)
@@ -151,6 +165,9 @@ if [ $EXIT_CODE -eq 0 ]; then
     echo ""
     success "Duração total: ${DURATION} segundos"
     success "Output: $OUTPUT_PATH/"
+    if [ -n "$CSV_PATH" ]; then
+        success "CSV Path: $CSV_PATH/"
+    fi
     echo ""
     info "Estrutura do Data Lake:"
     if [ -d "$OUTPUT_PATH" ]; then

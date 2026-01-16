@@ -1,10 +1,10 @@
 """
-Módulo de Logging Estruturado para o Pipeline ETL.
+Filename: logging.py
+Author: Axel Patrick Chepanski Gonzaga
 
+Módulo de Logging Estruturado para o Pipeline ETL.
 Fornece configuração centralizada de logging com formatação estruturada,
 suporte a diferentes níveis e formatação consistente em todo o projeto.
-
-Autor: Axel Patrick Chepanski Gonzaga
 """
 
 from datetime import datetime

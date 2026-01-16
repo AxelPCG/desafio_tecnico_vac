@@ -1,9 +1,10 @@
 """
+Filename: transformation.py
+Created Date: Friday, January 16th 2026, 5:06:59 pm
+Author: Axel Patrick Chepanski Gonzaga
+
 Módulo de Transformação de Dados para o Pipeline ETL.
-
 Responsável pelas transformações, anonimização e agregações de dados.
-
-Autor: Axel Patrick Chepanski Gonzaga
 """
 
 import hashlib
@@ -25,6 +26,29 @@ from pyspark.sql.functions import (
 from etl.utils.logging import get_logger
 
 logger = get_logger(__name__)
+
+
+def _is_suspicious_transaction(tipo_movimento: str, valor: float) -> bool:
+    """Verifica se uma transação é suspeita baseado nas regras de negócio.
+
+    Regras:
+    - Créditos/PIX_Recebido devem ter valor positivo (entrada)
+    - Débitos/PIX_Enviado/Boleto devem ter valor negativo (saída)
+
+    Args:
+        tipo_movimento: Tipo da movimentação.
+        valor: Valor da transação.
+
+    Returns:
+        True se a transação for suspeita.
+    """
+    # Entradas que deveriam ser positivas
+    if tipo_movimento in ["Credito", "PIX_Recebido"] and valor < 0:
+        return True
+    # Saídas que deveriam ser negativas
+    if tipo_movimento in ["Debito", "PIX_Enviado", "Boleto"] and valor > 0:
+        return True
+    return False
 
 
 def anonymize_cpf_pandas(cpf: str) -> str:
@@ -72,11 +96,24 @@ def transform_silver(dfs: dict[str, DataFrame]) -> DataFrame:
     )
 
     # 3. Validação de Integridade (Dados Sujos)
+    # Regras de negócio para transações suspeitas:
+    # - Crédito/PIX_Recebido com valor negativo (deveria ser positivo)
+    # - Débito/PIX_Enviado/Boleto com valor positivo (deveria ser negativo)
     df_silver = df_silver.withColumn(
         "is_suspicious",
         when(
-            (col("tipo_movimento") == "Credito") & (col("valor") < 0), lit(True)
-        ).otherwise(lit(False)),
+            # Entradas que deveriam ser positivas mas estão negativas
+            (col("tipo_movimento").isin(["Credito", "PIX_Recebido"]))
+            & (col("valor") < 0),
+            lit(True),
+        )
+        .when(
+            # Saídas que deveriam ser negativas mas estão positivas
+            (col("tipo_movimento").isin(["Debito", "PIX_Enviado", "Boleto"]))
+            & (col("valor") > 0),
+            lit(True),
+        )
+        .otherwise(lit(False)),
     )
 
     final_df = df_silver.select(

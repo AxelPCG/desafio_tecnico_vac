@@ -501,6 +501,40 @@ GitHub Actions executa automaticamente os testes em push/PR para branches `main`
 
 ---
 
+## Dificuldades Encontradas
+
+### 1. Compatibilidade PySpark no Windows
+
+**Problema**: O PySpark apresenta problemas de execução no Windows relacionados ao Hadoop/WinUtils e configuração de portas. Erros como `Could not find winutils.exe` e conflitos de porta são comuns.
+
+**Solução**: Implementação de download automático do `winutils.exe` para a versão correta do Hadoop, configuração de portas fixas (`spark.driver.port`, `spark.blockManager.port`) e desabilitação do Arrow (`spark.sql.execution.arrow.pyspark.enabled=false`) para evitar crashes do Python worker. Ver [`spark_config.py`](etl/utils/spark_config.py).
+
+### 2. Conector MongoDB-Spark
+
+**Problema**: O conector oficial `mongodb-spark-connector` apresenta problemas de compatibilidade entre versões do Spark, MongoDB e o próprio conector. A configuração é complexa e requer múltiplos JARs com versões específicas.
+
+**Solução**: Adoção de abordagem híbrida com PyMongo para extração e Pandas para transformação dos dados do MongoDB, mantendo Spark apenas para dados relacionais. Isso simplifica a arquitetura e elimina dependências problemáticas.
+
+### 3. Serialização de Dados no Windows
+
+**Problema**: Erros de serialização (`cloudpickle`, `PicklingError`) ao tentar converter DataFrames Spark com tipos complexos para Pandas no Windows, especialmente ao usar `toPandas()`.
+
+**Solução**: Conversão manual via `df.take()` + `row.asDict()` em vez de `toPandas()` direto para análise de qualidade. Isso contorna os problemas de serialização mantendo a funcionalidade.
+
+### 4. Delta Lake com Particionamento
+
+**Problema**: Conflitos e erros de lock ao sobrescrever dados particionados em Delta Lake no modo local, especialmente quando os diretórios de destino já existem.
+
+**Solução**: Limpeza prévia do diretório de saída antes da escrita com `shutil.rmtree()`, garantindo escrita limpa sem conflitos de estado anterior.
+
+### 5. Configuração de JAVA_HOME
+
+**Problema**: O Spark requer Java instalado e configurado, mas muitos desenvolvedores não têm o JAVA_HOME configurado ou têm versões incompatíveis.
+
+**Solução**: Detecção automática de instalações Java comuns em diretórios padrão do Windows (Program Files, etc.) no `spark_config.py`, com mensagens claras de erro quando Java não é encontrado.
+
+---
+
 ## Autores
 
 **Axel Patrick Chepanski Gonzaga**

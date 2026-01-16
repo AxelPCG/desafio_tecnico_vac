@@ -1,4 +1,10 @@
-"""Utilitários para o pipeline ETL."""
+"""
+Filename: __init__.py
+Author: Axel Patrick Chepanski Gonzaga
+
+Description:
+Utilitários para o pipeline ETL.
+"""
 
 from etl.utils.connections import (
     get_mongo_client,

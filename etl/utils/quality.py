@@ -1,19 +1,26 @@
 """
-Módulo de Data Quality para o pipeline ETL.
+Filename: quality.py
+Author: Axel Patrick Chepanski Gonzaga
 
+Módulo de Data Quality para o pipeline ETL.
 Implementa métricas de qualidade de dados conforme requisitos do desafio:
 - Percentual de valores nulos por coluna
 - Percentual de registros duplicados
 - Validações de integridade
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 import pandas as pd
-from pyspark.sql import DataFrame
 
 from etl.utils.logging import get_logger
+
+if TYPE_CHECKING:
+    from pyspark.sql import DataFrame
 
 logger = get_logger(__name__)
 
