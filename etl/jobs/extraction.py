@@ -58,9 +58,11 @@ def extract_mongo_records() -> list:
     """
     logger.info("Extraindo dados do MongoDB (interacoes)...")
 
-    # Conectar ao MongoDB usando PyMongo com context manager
-    # para garantir fechamento da conexão mesmo em caso de exceção
-    with get_mongo_client() as client:
+    # Conectar ao MongoDB usando PyMongo
+    # Usa try-finally para fechamento da conexão mesmo em caso de exceção
+    # (mais robusto que depender apenas do context manager do MongoClient)
+    client = get_mongo_client()
+    try:
         db = client["sicoop_logs"]
         collection = db["interacoes"]
 
@@ -84,6 +86,9 @@ def extract_mongo_records() -> list:
             for doc in documents
         ]
 
-    logger.info(f"MongoDB: {len(records)} registros extraídos.")
+        logger.info(f"MongoDB: {len(records)} registros extraídos.")
+        return records
 
-    return records
+    finally:
+        client.close()
+        logger.debug("MongoDB: Conexão fechada.")
