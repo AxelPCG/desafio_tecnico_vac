@@ -156,15 +156,15 @@ O pipeline processa dados em três estágios principais, com fluxos distintos pa
 | Categoria | Tecnologia | Versão | Motivação |
 |-----------|------------|--------|-----------|
 | **Linguagem** | Python | 3.12+ | Ecossistema maduro para engenharia de dados |
-| **Processamento** | PySpark | 3.5.x | Processamento distribuído, compatibilidade com Windows |
-| **Data Lake** | Delta Lake | 3.1.0 | ACID transactions, time travel, versionamento |
+| **Processamento** | PySpark | 3.5.x | Processamento distribuído, compatível com Databricks |
+| **Data Lake** | Delta Lake | 3.1.0+ | ACID transactions, time travel, versionamento |
 | **Banco Relacional** | PostgreSQL | 13 | ACID compliant, amplamente adotado |
 | **Banco NoSQL** | MongoDB | 5.0 | Armazenamento de logs semiestruturados |
-| **Containerização** | Docker | - | Ambiente reproduzível e isolado |
-| **Gerenciador de Pacotes** | uv | latest | Performance superior ao pip, resolução determinística |
-| **Linter/Formatter** | Ruff | 0.1.0+ | Substitui múltiplas ferramentas (flake8, black, isort) |
+| **Containerização** | Docker Compose | - | Ambiente reproduzível e isolado |
+| **Gerenciador** | uv | latest | 10-100x mais rápido que pip, lock file determinístico |
+| **Qualidade** | Ruff | 0.1.0+ | Linter + formatter em uma única ferramenta |
 | **Testes** | pytest | 8.0.0+ | Framework padrão da indústria |
-| **CI/CD** | GitHub Actions | - | Automação de qualidade de código e testes |
+| **CI/CD** | GitHub Actions | - | Automação de lint e testes em PR/push |
 
 ---
 
@@ -206,9 +206,12 @@ desafio_tecnico_vac/
 │   └── dashboard.py            # Dashboard analítico
 │
 ├── scripts/                    # Scripts multiplataforma
-│   ├── *.ps1                   # PowerShell (Windows)
-│   ├── *.sh                    # Bash (Linux/Mac)
-│   └── detect_env.sh           # Detecção de ambiente
+│   ├── run_pipeline.ps1/.sh    # Execução completa do pipeline
+│   ├── test.ps1/.sh            # Execução de testes
+│   ├── lint.ps1/.sh            # Verificação de lint (ruff check)
+│   ├── format.ps1/.sh          # Formatação de código (ruff format)
+│   ├── check.ps1/.sh           # Lint + format combinados
+│   └── detect_env.sh           # Detecção de ambiente (Linux/Mac)
 │
 ├── docs/                       # Documentação
 │   ├── architecture.mmd        # Diagrama de arquitetura
@@ -220,8 +223,10 @@ desafio_tecnico_vac/
 │   ├── DML.sql
 │   └── DQL.sql
 │
-├── docker-compose.yml          # Infraestrutura
-├── pyproject.toml              # Dependências
+├── docker-compose.yml          # Infraestrutura (PostgreSQL + MongoDB)
+├── pyproject.toml              # Dependências e configuração do projeto
+├── uv.lock                     # Lock file de dependências (uv)
+├── .env.example                # Exemplo de variáveis de ambiente
 └── README.md                   # Este arquivo
 ```
 
@@ -281,7 +286,7 @@ Coleção `interacoes` armazena logs de interação dos usuários:
 ```json
 {
   "usuario_cpf": "123.456.789-00",
-  "acao": "login | view_statement | transfer_error | ...",
+  "acao": "login | logout | view_statement | transfer_error | update_profile",
   "plataforma": "iOS | Android | Web",
   "timestamp": "2025-01-15T10:30:00Z",
   "detalhes": {
@@ -307,13 +312,22 @@ Coleção `interacoes` armazena logs de interação dos usuários:
 
 **Benefícios**: Testabilidade, reutilização e extensibilidade sem impacto em módulos existentes.
 
-### 2. PySpark Local vs. Cloud
+### 2. PySpark Local vs. Databricks
 
-**Motivação**: Demonstrar conhecimento técnico sem dependência de infraestrutura cloud, mantendo portabilidade para Databricks/AWS Glue.
+**Motivação**: O desafio sugere "PySpark no Databricks **ou outro framework de processamento distribuído**". Optei por executar o **PySpark localmente** pelos seguintes motivos:
 
-**Implementação**: Spark local com configurações específicas para Windows (download automático de `winutils.exe`, configuração de portas fixas).
+1. **Portabilidade**: Qualquer pessoa pode executar o projeto sem necessidade de conta Databricks ou custos de cloud
+2. **Mesma Engine**: O Databricks utiliza Apache Spark internamente. O código PySpark escrito aqui é **100% compatível** com Databricks
+3. **Foco na Lógica**: O desafio avalia a capacidade de construir pipelines ETL robustos, não a familiaridade com uma plataforma específica
+4. **Delta Lake Incluído**: Utilizamos `delta-spark`, a mesma tecnologia de versionamento de dados usada no Databricks
 
-**Trade-off**: Limitação de escala local, mas facilita desenvolvimento e demonstração.
+**Implementação**: Spark local com configurações específicas para Windows (download automático de `winutils.exe` e `hadoop.dll`, configuração de portas fixas).
+
+**Migração para Databricks**: Para migrar este projeto para Databricks, basta:
+1. Criar um cluster com Spark 3.5+
+2. Fazer upload dos arquivos `etl/` como notebooks ou módulos Python
+3. Configurar as conexões (JDBC/MongoDB) via Databricks Secrets
+4. Executar `pipeline.py` como job
 
 ### 3. Delta Lake para Versionamento
 
@@ -392,12 +406,19 @@ Coleção `interacoes` armazena logs de interação dos usuários:
 git clone <url-do-repositorio>
 cd desafio_tecnico_vac
 
-# Instale dependências
+# Configure variáveis de ambiente (opcional - usa valores padrão do docker-compose)
+cp .env.example .env
+
+# Instale dependências com uv (recomendado)
 uv sync
 
 # Ou com pip
 pip install -e .
 ```
+
+**Nota sobre dependências automáticas:**
+- No **Windows**, o `winutils.exe` e `hadoop.dll` são baixados automaticamente na primeira execução
+- O **Java** deve estar instalado e configurável via PATH ou JAVA_HOME
 
 ### Execução Completa
 
@@ -420,26 +441,28 @@ chmod +x scripts/*.sh
 # 1. Inicie a infraestrutura
 docker-compose up -d
 
-# 2. Aguarde containers ficarem saudáveis
+# 2. Aguarde containers ficarem saudáveis (~30 segundos)
 docker-compose ps
 
 # 3. Gere dados sintéticos
-python data_generator/generate_data.py
+uv run python data_generator/generate_data.py
 
-# 4. Execute o pipeline
-python etl/jobs/pipeline.py
+# 4. Execute o pipeline ETL
+uv run python -m etl.jobs.pipeline
 
-# 5. Execute o dashboard
-python notebooks/dashboard.py
+# 5. (Opcional) Execute o dashboard analítico
+uv run python notebooks/dashboard.py
 ```
 
 ### Verificação dos Resultados
 
 Os dados processados estarão disponíveis em:
 
-- **Silver**: `data_lake/silver/movimentacoes/` (Delta Lake)
-- **Gold**: `data_lake/gold/analitico_transacoes/` (Delta Lake)
-- **Delivery**: `data_lake/delivery/relatorio_final/` (CSV)
+- **Silver (Movimentações)**: `data_lake/silver/movimentacoes/` (Delta Lake, particionado por `tipo_conta`)
+- **Silver (Interações)**: `data_lake/silver/interacoes/` (Parquet)
+- **Gold (Transações)**: `data_lake/gold/analitico_transacoes/` (Delta Lake)
+- **Gold (Interações)**: `data_lake/gold/analitico_interacoes/` (Parquet)
+- **Delivery**: `data_lake/delivery/relatorio_transacoes/` e `relatorio_interacoes/` (CSV)
 - **Quality**: `data_lake/quality/quality_report.csv`
 
 ---
@@ -462,11 +485,13 @@ pytest etl/tests -v
 
 ### Cobertura de Testes
 
-O projeto inclui testes unitários para:
+O projeto inclui **31 testes** organizados em três módulos:
 
-- **Transformações**: Joins, anonimização, detecção de transações suspeitas
-- **Agregações**: Camada Gold (relacional e MongoDB)
-- **Anonimização**: Validação de hash SHA-256
+- **test_anonymization.py**: 7 testes de anonimização SHA-256 (determinismo, caracteres especiais, valores nulos)
+- **test_pipeline.py**: 5 testes do pipeline (schemas, agregações, lógica de transações suspeitas)
+- **test_transformation.py**: 19 testes de transformação (joins, validações, agregações MongoDB)
+
+**Nota**: 5 testes que dependem de serialização PySpark complexa são automaticamente ignorados no Windows.
 
 **Executar com cobertura:**
 ```bash
@@ -498,6 +523,40 @@ GitHub Actions executa automaticamente os testes em push/PR para branches `main`
 7. **Migração Cloud**: Portabilidade para Databricks, AWS Glue ou GCP Dataproc
 8. **Streaming**: Processamento em tempo real com Spark Structured Streaming
 9. **ML Pipeline**: Integração com MLflow para modelos preditivos
+
+---
+
+## Dificuldades Encontradas
+
+### 1. Compatibilidade PySpark no Windows
+
+**Problema**: O PySpark apresenta problemas de execução no Windows relacionados ao Hadoop/WinUtils e configuração de portas. Erros como `Could not find winutils.exe` e conflitos de porta são comuns.
+
+**Solução**: Implementação de download automático do `winutils.exe` para a versão correta do Hadoop, configuração de portas fixas (`spark.driver.port`, `spark.blockManager.port`) e desabilitação do Arrow (`spark.sql.execution.arrow.pyspark.enabled=false`) para evitar crashes do Python worker. Ver [`spark_config.py`](etl/utils/spark_config.py).
+
+### 2. Conector MongoDB-Spark
+
+**Problema**: O conector oficial `mongodb-spark-connector` apresenta problemas de compatibilidade entre versões do Spark, MongoDB e o próprio conector. A configuração é complexa e requer múltiplos JARs com versões específicas.
+
+**Solução**: Adoção de abordagem híbrida com PyMongo para extração e Pandas para transformação dos dados do MongoDB, mantendo Spark apenas para dados relacionais. Isso simplifica a arquitetura e elimina dependências problemáticas.
+
+### 3. Serialização de Dados no Windows
+
+**Problema**: Erros de serialização (`cloudpickle`, `PicklingError`) ao tentar converter DataFrames Spark com tipos complexos para Pandas no Windows, especialmente ao usar `toPandas()`.
+
+**Solução**: Conversão manual via `df.take()` + `row.asDict()` em vez de `toPandas()` direto para análise de qualidade. Isso contorna os problemas de serialização mantendo a funcionalidade.
+
+### 4. Delta Lake com Particionamento
+
+**Problema**: Conflitos e erros de lock ao sobrescrever dados particionados em Delta Lake no modo local, especialmente quando os diretórios de destino já existem.
+
+**Solução**: Limpeza prévia do diretório de saída antes da escrita com `shutil.rmtree()`, garantindo escrita limpa sem conflitos de estado anterior.
+
+### 5. Configuração de JAVA_HOME
+
+**Problema**: O Spark requer Java instalado e configurado, mas muitos desenvolvedores não têm o JAVA_HOME configurado ou têm versões incompatíveis.
+
+**Solução**: Detecção automática de instalações Java comuns em diretórios padrão do Windows (Program Files, etc.) no `spark_config.py`, com mensagens claras de erro quando Java não é encontrado.
 
 ---
 

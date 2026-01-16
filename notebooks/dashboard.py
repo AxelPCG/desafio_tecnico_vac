@@ -1,12 +1,12 @@
 """
-Dashboard Analítico - SiCooperative LTDA.
+Filename: dashboard.py
+Created Date: Friday, January 16th 2026, 5:06:59 pm
+Author: Axel Patrick Chepanski Gonzaga
 
+Dashboard Analítico - SiCooperative LTDA.
 Visão para área de negócio com estatísticas dos dados processados.
 Atende ao requisito: "Simular uma entrega para área de negócio com
 uma visão analítica dos dados (ex: movimentações por tipo de cartão)".
-
-Autor: Axel Patrick Chepanski Gonzaga
-Executar com: python notebooks/dashboard.py
 """
 
 import os

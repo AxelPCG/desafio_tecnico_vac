@@ -1,9 +1,10 @@
 """
+Filename: extraction.py
+Created Date: Friday, January 16th 2026, 5:06:59 pm
+Author: Axel Patrick Chepanski Gonzaga
+
 Módulo de Extração de Dados para o Pipeline ETL.
-
 Responsável pela extração de dados das fontes (PostgreSQL e MongoDB).
-
-Autor: Axel Patrick Chepanski Gonzaga
 """
 
 from pyspark.sql import DataFrame, SparkSession
@@ -58,31 +59,36 @@ def extract_mongo_records() -> list:
     logger.info("Extraindo dados do MongoDB (interacoes)...")
 
     # Conectar ao MongoDB usando PyMongo
+    # Usa try-finally para fechamento da conexão mesmo em caso de exceção
+    # (mais robusto que depender apenas do context manager do MongoClient)
     client = get_mongo_client()
-    db = client["sicoop_logs"]
-    collection = db["interacoes"]
+    try:
+        db = client["sicoop_logs"]
+        collection = db["interacoes"]
 
-    # Ler todos os documentos
-    documents = list(collection.find())
-    client.close()
+        # Ler todos os documentos
+        documents = list(collection.find())
 
-    if not documents:
-        logger.warning("MongoDB: Nenhum documento encontrado!")
-        return []
+        if not documents:
+            logger.warning("MongoDB: Nenhum documento encontrado!")
+            return []
 
-    # Converter para lista de tuplas
-    records = []
-    for doc in documents:
-        record = (
-            str(doc.get("usuario_cpf", "")),
-            str(doc.get("acao", "")),
-            str(doc.get("plataforma", "")),
-            doc.get("timestamp"),
-            str(doc.get("detalhes", {}).get("ip", "")),
-            str(doc.get("detalhes", {}).get("session_id", "")),
-        )
-        records.append(record)
+        # Converter para lista de tuplas
+        records = [
+            (
+                str(doc.get("usuario_cpf", "")),
+                str(doc.get("acao", "")),
+                str(doc.get("plataforma", "")),
+                doc.get("timestamp"),
+                str(doc.get("detalhes", {}).get("ip", "")),
+                str(doc.get("detalhes", {}).get("session_id", "")),
+            )
+            for doc in documents
+        ]
 
-    logger.info(f"MongoDB: {len(records)} registros extraídos.")
+        logger.info(f"MongoDB: {len(records)} registros extraídos.")
+        return records
 
-    return records
+    finally:
+        client.close()
+        logger.debug("MongoDB: Conexão fechada.")

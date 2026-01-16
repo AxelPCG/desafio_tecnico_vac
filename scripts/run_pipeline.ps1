@@ -9,7 +9,8 @@
 param(
     [switch]$GenerateData,
     [switch]$SkipDocker,
-    [string]$OutputPath = "data_lake"
+    [string]$OutputPath = "data_lake",
+    [string]$CsvPath = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -17,8 +18,8 @@ $ErrorActionPreference = "Stop"
 # Cores para output
 function Write-Info { Write-Host "[INFO] $args" -ForegroundColor Cyan }
 function Write-Success { Write-Host "[OK] $args" -ForegroundColor Green }
-function Write-Warning { Write-Host "[WARN] $args" -ForegroundColor Yellow }
-function Write-Error { Write-Host "[ERROR] $args" -ForegroundColor Red }
+function Write-Warn { Write-Host "[WARN] $args" -ForegroundColor Yellow }
+function Write-Err { Write-Host "[ERROR] $args" -ForegroundColor Red }
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Blue
@@ -38,7 +39,7 @@ if (Test-Path ".venv\Scripts\python.exe") {
 } elseif (Test-Path ".venv\bin\python") {
     $pythonPath = ".venv\bin\python"
 } else {
-    Write-Error "Ambiente virtual não encontrado! Execute: uv sync"
+    Write-Err "Ambiente virtual não encontrado! Execute: uv sync"
     exit 1
 }
 Write-Success "Python encontrado: $pythonPath"
@@ -48,7 +49,7 @@ try {
     $javaVersion = & java -version 2>&1 | Select-Object -First 1
     Write-Success "Java encontrado: $javaVersion"
 } catch {
-    Write-Warning "Java não encontrado no PATH. O pipeline tentará configurar automaticamente."
+    Write-Warn "Java não encontrado no PATH. O pipeline tentará configurar automaticamente."
 }
 
 # =============================================================================
@@ -62,7 +63,7 @@ if (-not $SkipDocker) {
     $mongoRunning = docker ps --filter "name=sicoop_mongo" --format "{{.Names}}" 2>$null
     
     if (-not $postgresRunning -or -not $mongoRunning) {
-        Write-Warning "Containers não estão rodando. Iniciando..."
+        Write-Warn "Containers não estão rodando. Iniciando..."
         docker-compose up -d
         
         Write-Info "Aguardando containers ficarem healthy (30s)..."
@@ -76,14 +77,14 @@ if (-not $SkipDocker) {
     if ($postgresRunning) {
         Write-Success "PostgreSQL rodando: $postgresRunning"
     } else {
-        Write-Error "PostgreSQL não está rodando!"
+        Write-Err "PostgreSQL não está rodando!"
         exit 1
     }
     
     if ($mongoRunning) {
         Write-Success "MongoDB rodando: $mongoRunning"
     } else {
-        Write-Error "MongoDB não está rodando!"
+        Write-Err "MongoDB não está rodando!"
         exit 1
     }
 }
@@ -97,7 +98,7 @@ if ($GenerateData) {
     & $pythonPath data_generator/generate_data.py
     
     if ($LASTEXITCODE -ne 0) {
-        Write-Error "Falha na geração de dados!"
+        Write-Err "Falha na geração de dados!"
         exit 1
     }
     Write-Success "Dados gerados com sucesso!"
@@ -115,8 +116,17 @@ Write-Host ""
 
 $startTime = Get-Date
 
-# Pipeline não aceita argumentos CLI, usa output_path padrão "data_lake"
-& $pythonPath etl/jobs/pipeline.py
+# Construir argumentos do pipeline
+$pipelineArgs = @("-m", "etl.jobs.pipeline", "--output-path", $OutputPath)
+
+if ($CsvPath -ne "") {
+    $pipelineArgs += @("--csv-path", $CsvPath)
+    Write-Info "CSV será salvo em: $CsvPath"
+}
+
+Write-Info "Executando: $pythonPath $($pipelineArgs -join ' ')"
+
+& $pythonPath @pipelineArgs
 
 $exitCode = $LASTEXITCODE
 $endTime = Get-Date
@@ -130,6 +140,9 @@ if ($exitCode -eq 0) {
     Write-Host ""
     Write-Success "Duração total: $($duration.TotalSeconds.ToString('F2')) segundos"
     Write-Success "Output: $OutputPath/"
+    if ($CsvPath -ne "") {
+        Write-Success "CSV Path: $CsvPath/"
+    }
     Write-Host ""
     Write-Info "Estrutura do Data Lake:"
     Get-ChildItem -Path $OutputPath -Recurse -Directory | ForEach-Object {
@@ -139,7 +152,7 @@ if ($exitCode -eq 0) {
     Write-Host "============================================================" -ForegroundColor Red
     Write-Host "    PIPELINE FALHOU!" -ForegroundColor Red
     Write-Host "============================================================" -ForegroundColor Red
-    Write-Error "Exit code: $exitCode"
+    Write-Err "Exit code: $exitCode"
     exit $exitCode
 }
 

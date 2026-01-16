@@ -1,6 +1,9 @@
 """
-Testes unitários para funções de transformação.
+Filename: test_transformation.py
+Created Date: Friday, January 16th 2026, 5:06:59 pm
+Author: Axel Patrick Chepanski Gonzaga
 
+Testes unitários para funções de transformação.
 Testa transformações de dados, agregações e lógica de negócio.
 """
 
@@ -26,6 +29,7 @@ skip_on_windows = pytest.mark.skipif(
 )
 
 from etl.jobs.transformation import (  # noqa: E402
+    _is_suspicious_transaction,
     create_gold_layer,
     create_mongo_gold_pandas,
     transform_mongo_silver_pandas,
@@ -350,6 +354,56 @@ class TestCreateGoldLayer:
         assert row["valor_total"] == 600.0, "Soma deve ser 600"
         assert row["valor_medio"] == 200.0, "Média deve ser 200"
         assert row["qtd_transacoes"] == 3, "Quantidade deve ser 3"
+
+
+class TestSuspiciousTransactionsLogic:
+    """Testes unitários para lógica de detecção de transações suspeitas."""
+
+    def test_credito_negativo_is_suspicious(self):
+        """Crédito com valor negativo deve ser suspeito."""
+        assert _is_suspicious_transaction("Credito", -100.0) is True
+
+    def test_credito_positivo_is_not_suspicious(self):
+        """Crédito com valor positivo não é suspeito."""
+        assert _is_suspicious_transaction("Credito", 100.0) is False
+
+    def test_debito_positivo_is_suspicious(self):
+        """Débito com valor positivo deve ser suspeito."""
+        # Débito deveria ser negativo (saída de dinheiro)
+        assert _is_suspicious_transaction("Debito", 100.0) is True
+
+    def test_debito_negativo_is_not_suspicious(self):
+        """Débito com valor negativo não é suspeito."""
+        assert _is_suspicious_transaction("Debito", -100.0) is False
+
+    def test_pix_recebido_negativo_is_suspicious(self):
+        """PIX_Recebido com valor negativo deve ser suspeito."""
+        assert _is_suspicious_transaction("PIX_Recebido", -50.0) is True
+
+    def test_pix_recebido_positivo_is_not_suspicious(self):
+        """PIX_Recebido com valor positivo não é suspeito."""
+        assert _is_suspicious_transaction("PIX_Recebido", 50.0) is False
+
+    def test_pix_enviado_positivo_is_suspicious(self):
+        """PIX_Enviado com valor positivo deve ser suspeito."""
+        assert _is_suspicious_transaction("PIX_Enviado", 50.0) is True
+
+    def test_pix_enviado_negativo_is_not_suspicious(self):
+        """PIX_Enviado com valor negativo não é suspeito."""
+        assert _is_suspicious_transaction("PIX_Enviado", -50.0) is False
+
+    def test_boleto_positivo_is_suspicious(self):
+        """Boleto com valor positivo deve ser suspeito."""
+        assert _is_suspicious_transaction("Boleto", 200.0) is True
+
+    def test_boleto_negativo_is_not_suspicious(self):
+        """Boleto com valor negativo não é suspeito."""
+        assert _is_suspicious_transaction("Boleto", -200.0) is False
+
+    def test_unknown_type_is_not_suspicious(self):
+        """Tipo desconhecido não é suspeito."""
+        assert _is_suspicious_transaction("Outro", 100.0) is False
+        assert _is_suspicious_transaction("Outro", -100.0) is False
 
 
 class TestMongoTransformations:

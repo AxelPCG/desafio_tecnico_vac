@@ -1,9 +1,9 @@
 """
+Filename: spark_config.py
+Author: Axel Patrick Chepanski Gonzaga
+
 Módulo de Configuração do Spark para o Pipeline ETL.
-
 Gerencia configuração do ambiente Windows e criação da SparkSession.
-
-Autor: Axel Patrick Chepanski Gonzaga
 """
 
 import os

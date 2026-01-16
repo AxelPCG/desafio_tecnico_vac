@@ -1,6 +1,9 @@
 """
-Testes unitários para o pipeline ETL.
+Filename: test_pipeline.py
+Created Date: Friday, January 16th 2026, 5:06:59 pm
+Author: Axel Patrick Chepanski Gonzaga
 
+Testes unitários para o pipeline ETL.
 Devido a problemas de compatibilidade do PySpark 3.5.x com Python 3.12
 no Windows, os testes usam abordagens que evitam crash do Python worker.
 """

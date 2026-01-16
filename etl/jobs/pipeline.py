@@ -1,12 +1,16 @@
 """
 Filename: pipeline.py
+Created Date: Friday, January 16th 2026, 5:06:59 pm
 Author: Axel Patrick Chepanski Gonzaga
-Description: Pipeline ETL Sênior usando PySpark.
+
+Description: Pipeline ETL usando PySpark.
     - Orquestra extração, transformação e carga de dados.
     - Integra PostgreSQL e MongoDB.
     - Aplica anonimização e Data Quality.
     - Persiste em Delta Lake e CSV.
 """
+
+import argparse
 
 import pandas as pd
 from pyspark.sql.functions import col, lit
@@ -35,7 +39,34 @@ from etl.utils.spark_config import get_spark_session
 logger = get_logger(__name__)
 
 
-def run_pipeline(output_path: str = "data_lake") -> None:
+def parse_args():
+    """Parse argumentos de linha de comando."""
+    parser = argparse.ArgumentParser(
+        description="Pipeline ETL SiCooperative - Processamento de dados"
+    )
+    parser.add_argument(
+        "--output-path",
+        "-o",
+        type=str,
+        default="data_lake",
+        help="Diretório base para o Data Lake (default: data_lake)",
+    )
+    parser.add_argument(
+        "--csv-path",
+        "-c",
+        type=str,
+        default=None,
+        help=(
+            "Diretório específico para arquivos CSV "
+            "(default: <output-path>/delivery)"
+        ),
+    )
+    return parser.parse_args()
+
+
+def run_pipeline(
+    output_path: str = "data_lake", csv_path: str | None = None
+) -> None:
     """Executa o pipeline ETL completo.
 
     Fluxo:
@@ -47,7 +78,11 @@ def run_pipeline(output_path: str = "data_lake") -> None:
 
     Args:
         output_path: Diretório base para o Data Lake.
+        csv_path: Diretório específico para CSVs (parametrizado pelo usuário).
     """
+    # Se csv_path não foi especificado, usa o padrão dentro do output_path
+    if csv_path is None:
+        csv_path = f"{output_path}/delivery"
     # Configurar logging estruturado com arquivo
     setup_pipeline_logging(output_path=output_path, level="INFO")
     # Atualizar logger após configuração
@@ -57,6 +92,8 @@ def run_pipeline(output_path: str = "data_lake") -> None:
     logger.info("=" * 60)
     logger.info("    SICOOP ETL PIPELINE - INICIANDO")
     logger.info("=" * 60)
+    logger.info(f"Output Path: {output_path}")
+    logger.info(f"CSV Path (parametrizado): {csv_path}")
 
     spark = get_spark_session()
 
@@ -165,6 +202,7 @@ def run_pipeline(output_path: str = "data_lake") -> None:
             mongo_records=mongo_records,
             pdf_mongo_gold=pdf_mongo_gold,
             output_path=output_path,
+            csv_path=csv_path,  # Diretório parametrizado para CSVs
             use_delta=True,  # Habilita Delta Lake para versionamento
         )
 
@@ -182,8 +220,9 @@ def run_pipeline(output_path: str = "data_lake") -> None:
         logger.info("  - silver/interacoes (Parquet)")
         logger.info("  - gold/analitico_transacoes (Delta Lake)")
         logger.info("  - gold/analitico_interacoes (Parquet)")
-        logger.info("  - delivery/relatorio_transacoes (CSV)")
-        logger.info("  - delivery/relatorio_interacoes (CSV)")
+        logger.info(f"CSVs salvos em: {csv_path}/")
+        logger.info("  - relatorio_transacoes (CSV)")
+        logger.info("  - relatorio_interacoes (CSV)")
         logger.info("")
         logger.info("Delta Lake habilitado para versionamento de dados!")
 
@@ -196,4 +235,5 @@ def run_pipeline(output_path: str = "data_lake") -> None:
 
 
 if __name__ == "__main__":
-    run_pipeline()
+    args = parse_args()
+    run_pipeline(output_path=args.output_path, csv_path=args.csv_path)

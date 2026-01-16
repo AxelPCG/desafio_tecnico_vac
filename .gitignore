@@ -40,6 +40,12 @@ spark-warehouse/
 metastore_db/
 derby.log
 
+# Hadoop (Windows - baixado automaticamente)
+hadoop_v3/
+
+# Data Lake (gerado pelo pipeline)
+data_lake/
+
 # Data
 *.parquet
 *.delta/

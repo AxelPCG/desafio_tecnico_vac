@@ -1,9 +1,9 @@
 """
+Filename: connections.py
+Author: Axel Patrick Chepanski Gonzaga
+
 Módulo de Conexões para o Pipeline ETL.
-
 Centraliza configurações e conexões com PostgreSQL, MongoDB e Spark.
-
-Autor: Axel Patrick Chepanski Gonzaga
 """
 
 import os

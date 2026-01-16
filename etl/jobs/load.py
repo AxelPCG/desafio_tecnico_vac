@@ -1,9 +1,10 @@
 """
+Filename: load.py
+Created Date: Friday, January 16th 2026, 5:06:59 pm
+Author: Axel Patrick Chepanski Gonzaga
+
 Módulo de Persistência de Dados para o Pipeline ETL.
-
 Responsável pela escrita dos dados transformados em disco.
-
-Autor: Axel Patrick Chepanski Gonzaga
 """
 
 import os
@@ -25,6 +26,7 @@ def load_data(
     mongo_records: Optional[list] = None,
     pdf_mongo_gold: Optional[pd.DataFrame] = None,
     output_path: str = "data_lake",
+    csv_path: Optional[str] = None,
     use_delta: bool = True,
 ) -> None:
     """Escreve os dados transformados em disco.
@@ -38,9 +40,15 @@ def load_data(
         mongo_records: Lista de tuplas com dados do MongoDB (opcional).
         pdf_mongo_gold: DataFrame Pandas Gold de interações (opcional).
         output_path: Diretório base do Data Lake.
+        csv_path: Diretório específico para arquivos CSV (parametrizado).
         use_delta: Se True, usa Delta Lake. Se False, usa Parquet simples.
     """
+    # Se csv_path não foi especificado, usa o padrão
+    if csv_path is None:
+        csv_path = f"{output_path}/delivery"
+
     logger.info(f"Escrevendo dados em: {output_path}")
+    logger.info(f"CSVs serão salvos em: {csv_path}")
     format_type = "delta" if use_delta else "parquet"
     logger.info(f"Formato de armazenamento: {format_type.upper()}")
 
@@ -74,14 +82,15 @@ def load_data(
     )
     logger.info(f"Gold/analitico_transacoes salvo ({format_type}).")
 
-    # 3. CSV para área de negócio (diretório parametrizado)
+    # 3. CSV para área de negócio (diretório parametrizado pelo usuário)
+    csv_transacoes_path = f"{csv_path}/relatorio_transacoes"
     (
         df_gold.coalesce(1)
         .write.mode("overwrite")
         .option("header", "true")
-        .csv(f"{output_path}/delivery/relatorio_transacoes")
+        .csv(csv_transacoes_path)
     )
-    logger.info("Delivery/relatorio_transacoes salvo (CSV).")
+    logger.info(f"Relatório de transações salvo em: {csv_transacoes_path}")
 
     # =========================================================================
     # DADOS SEMIESTRUTURADOS (MongoDB) - Usando Pandas
@@ -106,11 +115,13 @@ def load_data(
         )
         logger.info("Gold/analitico_interacoes salvo (Parquet via Pandas).")
 
-        # 6. CSV de interações para área de negócio
-        delivery_path = f"{output_path}/delivery/relatorio_interacoes"
-        os.makedirs(delivery_path, exist_ok=True)
-        pdf_mongo_gold.to_csv(f"{delivery_path}/interacoes.csv", index=False)
-        logger.info("Delivery/relatorio_interacoes salvo (CSV via Pandas).")
+        # 6. CSV de interações para área de negócio (diretório parametrizado)
+        csv_interacoes_path = f"{csv_path}/relatorio_interacoes"
+        os.makedirs(csv_interacoes_path, exist_ok=True)
+        pdf_mongo_gold.to_csv(
+            f"{csv_interacoes_path}/interacoes.csv", index=False
+        )
+        logger.info(f"Relatório de interações salvo em: {csv_interacoes_path}")
 
     logger.info(
         "=== Todas as camadas do Data Lake foram salvas com sucesso! ==="
