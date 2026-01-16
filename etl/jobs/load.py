@@ -20,6 +20,29 @@ from etl.utils.logging import get_logger
 logger = get_logger(__name__)
 
 
+def _clean_directory_except_logs(path: str) -> None:
+    """Remove conteúdo do diretório, preservando a pasta de logs.
+
+    Args:
+        path: Caminho do diretório a ser limpo.
+    """
+    if not os.path.exists(path):
+        return
+
+    for item in os.listdir(path):
+        item_path = os.path.join(path, item)
+        # Preservar pasta de logs
+        if item == "logs":
+            continue
+        try:
+            if os.path.isdir(item_path):
+                shutil.rmtree(item_path)
+            else:
+                os.remove(item_path)
+        except OSError as e:
+            logger.warning(f"Não foi possível remover {item_path}: {e}")
+
+
 def load_data(
     df_silver: DataFrame,
     df_gold: DataFrame,
@@ -52,14 +75,8 @@ def load_data(
     format_type = "delta" if use_delta else "parquet"
     logger.info(f"Formato de armazenamento: {format_type.upper()}")
 
-    # Tratamento de caminho para garantir compatibilidade
-    if os.path.exists(output_path):
-        try:
-            shutil.rmtree(output_path)
-        except OSError as e:
-            logger.warning(
-                f"Não foi possível limpar diretório {output_path}: {e}"
-            )
+    # Limpar diretório de saída, preservando logs
+    _clean_directory_except_logs(output_path)
 
     # =========================================================================
     # DADOS RELACIONAIS (PostgreSQL) - Usando Spark + Delta Lake
