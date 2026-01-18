@@ -203,7 +203,8 @@ desafio_tecnico_vac/
 │       └── quality.py           # Análise de qualidade
 │
 ├── notebooks/
-│   └── dashboard.py            # Dashboard analítico
+│   ├── dashboard.ipynb          # 📊 Dashboard interativo (Jupyter)
+│   └── dashboard.py             # Dashboard versão script
 │
 ├── scripts/                    # Scripts multiplataforma
 │   ├── run_pipeline.ps1/.sh    # Execução completa do pipeline
@@ -539,6 +540,10 @@ uv run python data_generator/generate_data.py
 uv run python -m etl.jobs.pipeline
 
 # 5. (Opcional) Execute o dashboard analítico
+# Via Jupyter Notebook (recomendado - com gráficos interativos):
+jupyter notebook notebooks/dashboard.ipynb
+
+# Ou via script Python:
 uv run python notebooks/dashboard.py
 ```
 
