@@ -39,6 +39,36 @@ services:
       retries: 5
       start_period: 30s
 
+  # Pipeline ETL com PySpark (execução via Docker)
+  etl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sicoop_etl
+    environment:
+      # Conexões internas do Docker (usa nomes dos serviços)
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: sicoop_db
+      MONGO_HOST: mongo
+      MONGO_PORT: 27017
+      MONGO_USER: admin
+      MONGO_PASSWORD: password123
+      MONGO_DB: sicoop_logs
+    volumes:
+      - ./data_lake:/app/data_lake  # Persiste Data Lake no host
+    networks:
+      - data-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    profiles:
+      - etl  # Só roda quando explicitamente chamado
+
 networks:
   data-network:
     driver: bridge
