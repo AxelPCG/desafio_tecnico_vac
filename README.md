@@ -425,7 +425,16 @@ dt.restoreToVersion(0)
 
 ### Pré-requisitos
 
-#### Obrigatórios
+#### Método Docker (Recomendado)
+
+| Ferramenta | Versão Mínima | Link de Instalação |
+|------------|---------------|-------------------|
+| **Docker** | 20.10+ | [docs.docker.com](https://docs.docker.com/get-docker/) |
+| **Docker Compose** | 2.0+ | Incluído no Docker Desktop |
+
+> **Usando Docker, NÃO precisa instalar Python, Java ou qualquer outra dependência!**
+
+#### Método Local (Alternativo) - Requer Python + Java
 
 | Ferramenta | Versão Mínima | Link de Instalação |
 |------------|---------------|-------------------|
@@ -433,12 +442,9 @@ dt.restoreToVersion(0)
 | **Docker** | 20.10+ | [docs.docker.com](https://docs.docker.com/get-docker/) |
 | **Docker Compose** | 2.0+ | Incluído no Docker Desktop |
 | **uv** | 0.4+ | [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) |
+| **Java JDK** | 11 ou 17 | [adoptium.net](https://adoptium.net/) | Opcional - baixado automaticamente se não encontrado |
 
-#### Opcionais (para melhor performance)
-
-| Ferramenta | Versão | Link de Instalação | Observação |
-|------------|--------|-------------------|------------|
-| **Java JDK** | 11 ou 17 | [adoptium.net](https://adoptium.net/) | Se não instalado, o pipeline configura automaticamente |
+⚠️ **Atenção**: O método local pode apresentar problemas em caminhos com espaços ou caracteres especiais (ex: "Área de Trabalho"). Neste caso, use o método Docker.
 
 #### Instalação Rápida das Dependências
 
@@ -510,7 +516,36 @@ pip install -e .
 
 ### Execução Completa
 
-#### Opção 1: Script Automatizado (Recomendado)
+#### 🐳 Opção 1: Via Docker (RECOMENDADO)
+
+> ⚠️ **Nota sobre recursos**: A imagem Docker do pipeline é relativamente pesada (~1.5GB) pois inclui Java JDK e PySpark completos. A **primeira execução** pode levar **10-15 minutos** para construir a imagem. Execuções subsequentes são muito mais rápidas (~2 minutos) pois a imagem é cacheada.
+
+**Windows:**
+```powershell
+.\scripts\run_docker.ps1
+```
+
+**Linux/Mac:**
+```bash
+chmod +x scripts/*.sh
+./scripts/run_docker.sh
+```
+
+O script irá automaticamente:
+1. ✅ Iniciar PostgreSQL e MongoDB
+2. ✅ Aguardar os bancos ficarem saudáveis
+3. ✅ Criar estrutura e popular dados (se necessário)
+4. ✅ Construir a imagem Docker do pipeline (com Java + PySpark)
+5. ✅ Executar o pipeline ETL completo
+6. ✅ Gerar os arquivos no Data Lake (montados no diretório local)
+
+**Tempo estimado:** 
+- **Primeira execução**: 10-15 minutos (download e build da imagem ~1.5GB)
+- **Execuções seguintes**: ~2 minutos (imagem cacheada)
+
+---
+
+#### Opção 2: Script Local (Requer Python + Java)
 
 **Windows:**
 ```powershell
