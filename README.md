@@ -523,6 +523,37 @@ Os dados processados estarão disponíveis em:
 - **Delivery**: `data_lake/delivery/relatorio_transacoes/` e `relatorio_interacoes/` (CSV)
 - **Quality**: `data_lake/quality/quality_report.csv`
 
+### Acesso Direto aos Bancos de Dados
+
+Para verificar os dados diretamente nos bancos:
+
+**PostgreSQL:**
+```bash
+# Terminal interativo
+docker exec -it sicoop_postgres psql -U admin -d sicoop_db
+
+# Executar scripts SQL do projeto
+Get-Content rdbms_scripts/DQL.sql | docker exec -i sicoop_postgres psql -U admin -d sicoop_db  # Windows
+docker exec -i sicoop_postgres psql -U admin -d sicoop_db < rdbms_scripts/DQL.sql              # Linux/Mac
+
+# Consulta rápida
+docker exec sicoop_postgres psql -U admin -d sicoop_db -c "SELECT COUNT(*) FROM associados;"
+```
+
+**MongoDB:**
+```bash
+# Terminal interativo
+docker exec -it sicoop_mongo mongosh -u admin -p password123 --authenticationDatabase admin
+
+# Consultar interações (dentro do mongosh)
+use sicoop_logs
+db.interacoes.find().limit(5)
+db.interacoes.countDocuments()
+db.interacoes.aggregate([{$group: {_id: "$acao", count: {$sum: 1}}}])
+```
+
+> **Nota**: Os dados do MongoDB estão no database `sicoop_logs`, não `sicoop_db`.
+
 ---
 
 ## Testes
