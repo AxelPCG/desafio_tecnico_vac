@@ -340,6 +340,36 @@ Coleção `interacoes` armazena logs de interação dos usuários:
 - Auditoria de mudanças
 - Compatibilidade com Parquet (leitura retrocompatível)
 
+**Comportamento de Sobrescrita**: O pipeline usa `mode("overwrite")`, mas o Delta Lake **preserva o histórico de versões**. Cada execução cria uma nova versão, permitindo consultar dados anteriores via Time Travel.
+
+**Como consultar o histórico de versões:**
+
+```python
+# Iniciar sessão Spark com Delta Lake
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder \
+    .appName("DeltaHistory") \
+    .config("spark.jars.packages", "io.delta:delta-spark_2.12:3.1.0") \
+    .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension") \
+    .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog") \
+    .getOrCreate()
+
+# Ver histórico de versões
+from delta.tables import DeltaTable
+dt = DeltaTable.forPath(spark, "data_lake/silver/movimentacoes")
+dt.history().show()
+
+# Consultar versão específica (ex: versão 0 = primeira execução)
+df_v0 = spark.read.format("delta").option("versionAsOf", 0).load("data_lake/silver/movimentacoes")
+
+# Consultar por timestamp
+df_antigo = spark.read.format("delta").option("timestampAsOf", "2026-01-15").load("data_lake/silver/movimentacoes")
+
+# Restaurar versão anterior (rollback)
+dt.restoreToVersion(0)
+```
+
 ### 4. Anonimização SHA-256
 
 **Motivação**: Conformidade com LGPD, permitindo joins por hash sem expor dados sensíveis.
