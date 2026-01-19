@@ -72,13 +72,13 @@ fake = Faker("pt_BR")
 
 
 def get_postgres_connection():
-    """Establish and return a PostgreSQL database connection.
+    """Estabelece e retorna uma conexão com o banco de dados PostgreSQL.
 
     Returns:
-        psycopg2.connection: A connection object to the PostgreSQL database.
+        psycopg2.connection: Objeto de conexão ao banco de dados PostgreSQL.
 
     Raises:
-        Exception: If the connection cannot be established.
+        Exception: Se a conexão não puder ser estabelecida.
     """
     try:
         conn = psycopg2.connect(**PG_CONFIG)
@@ -89,13 +89,13 @@ def get_postgres_connection():
 
 
 def get_mongo_collection():
-    """Establish MongoDB connection and return the interacoes collection.
+    """Estabelece conexão com MongoDB e retorna a collection interacoes.
 
     Returns:
-        pymongo.collection.Collection: The 'interacoes' collection object.
+        pymongo.collection.Collection: Objeto da collection 'interacoes'.
 
     Raises:
-        Exception: If the connection cannot be established.
+        Exception: Se a conexão não puder ser estabelecida.
     """
     try:
         client = MongoClient(MONGO_URI)
@@ -160,17 +160,17 @@ def create_tables(conn):
 def generate_postgres_data(
     conn, num_associados=50, max_movimentacoes_por_conta=20
 ):
-    """Generate synthetic data for PostgreSQL database.
+    """Gera dados sintéticos para o banco de dados PostgreSQL.
 
-    Creates associados, contas, and movimentacoes records with
-    realistic Brazilian data. Includes intentional data quality
-    issues for testing purposes.
+    Cria registros de associados, contas e movimentacoes com
+    dados brasileiros realistas. Inclui problemas intencionais de
+    qualidade de dados para fins de teste.
 
     Args:
-        conn: PostgreSQL connection object.
-        num_associados: Number of associados to generate (default: 50).
-        max_movimentacoes_por_conta: Maximum movements per account
-            (default: 20).
+        conn: Objeto de conexão PostgreSQL.
+        num_associados: Número de associados a gerar (padrão: 50).
+        max_movimentacoes_por_conta: Máximo de movimentações por conta
+            (padrão: 20).
     """
     cur = conn.cursor()
 
@@ -264,14 +264,14 @@ def generate_postgres_data(
 
 
 def generate_mongo_data(collection, num_records=200):
-    """Generate synthetic interaction logs for MongoDB.
+    """Gera logs de interação sintéticos para o MongoDB.
 
-    Creates log documents with user actions, platforms, and metadata.
-    Clears existing collection before inserting new records.
+    Cria documentos de log com ações de usuários, plataformas e metadados.
+    Limpa a collection existente antes de inserir novos registros.
 
     Args:
-        collection: MongoDB collection object.
-        num_records: Number of log records to generate (default: 200).
+        collection: Objeto da collection MongoDB.
+        num_records: Número de registros de log a gerar (padrão: 200).
     """
     logger.info("Gerando logs de interação no MongoDB...")
     # Limpa coleção anterior

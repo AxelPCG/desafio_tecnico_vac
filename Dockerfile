@@ -8,7 +8,7 @@ LABEL maintainer="Axel Patrick Chepanski Gonzaga"
 LABEL description="Pipeline ETL com PySpark e Delta Lake"
 
 # Variáveis de ambiente
-# Nota: Não definimos SPARK_HOME porque usamos PySpark standalone (via pip)
+# Nota: Não defini SPARK_HOME porque aqui é isado o PySpark standalone (via pip)
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 \

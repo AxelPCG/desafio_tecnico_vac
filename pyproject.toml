@@ -17,7 +17,7 @@ dependencies = [
     "matplotlib>=3.8.0",
 ]
 
-# --- SUAS CONFIGURAÇÕES DE LINTER (DO EXEMPLO) ---
+# CONFIGURAÇÕES DE LINTER (DO EXEMPLO)
 
 [tool.ruff]
 line-length = 80

@@ -1,6 +1,6 @@
 # Pipeline ETL - SiCooperative LTDA
 
-Pipeline de dados para consolidação de informações de associados, contas e movimentações financeiras em um Data Lake estruturado, utilizando arquitetura Medallion (Bronze/Silver/Gold) e processamento distribuído com PySpark.
+Pipeline de dados para consolidação de informações de associados, contas e movimentações financeiras em um Data Lake estruturado, utilizando arquitetura Medallion (Bronze/Silver/Gold) e processamento distribuído com PySpark para o Desafio Técnico Vertical e Associação de Contas.
 
 ---
 
@@ -217,6 +217,7 @@ desafio_tecnico_vac/
 ├── docs/                       # Documentação
 │   ├── architecture.mmd        # Diagrama de arquitetura
 │   ├── data_model.mmd          # Modelo de dados
+│   ├── dashboard.html          # Dashboard (HTML) gerado a partir do notebook.
 │   └── pipeline_flow.mmd       # Fluxo do pipeline
 │
 ├── rdbms_scripts/              # Scripts SQL
@@ -516,7 +517,7 @@ pip install -e .
 
 ### Execução Completa
 
-#### 🐳 Opção 1: Via Docker (RECOMENDADO)
+#### Opção 1: Via Docker (RECOMENDADO)
 
 > ⚠️ **Nota sobre recursos**: A imagem Docker do pipeline é relativamente pesada (~1.5GB) pois inclui Java JDK e PySpark completos. A **primeira execução** pode levar **10-15 minutos** para construir a imagem. Execuções subsequentes são muito mais rápidas (~2 minutos) pois a imagem é cacheada.
 
