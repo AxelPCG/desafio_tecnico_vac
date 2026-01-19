@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: password123
       POSTGRES_DB: sicoop_db
     ports:
-      - "5433:5432" # ALTERADO: Porta 5433 no Host -> 5432 no Container (Evita conflito)
+      - "5433:5432" # ALTERADO: Porta 5433 no Host -> 5432 no Container (Evita conflito) : Modifique se necessário
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:

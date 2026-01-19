@@ -5,8 +5,6 @@ Author: Axel Patrick Chepanski Gonzaga
 
 Dashboard Analítico - SiCooperative LTDA.
 Visão para área de negócio com estatísticas dos dados processados.
-Atende ao requisito: "Simular uma entrega para área de negócio com
-uma visão analítica dos dados (ex: movimentações por tipo de cartão)".
 """
 
 import os
