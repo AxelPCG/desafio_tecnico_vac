@@ -1,7 +1,7 @@
 # Pipeline ETL - SiCooperative LTDA
 
 Pipeline de dados para consolidação de informações de associados, contas e movimentações financeiras em um Data Lake estruturado, utilizando arquitetura Medallion (Bronze/Silver/Gold) e processamento distribuído com PySpark para o Desafio Técnico Vertical e Associação de Contas.
-
+df.sdlgmsdkjngsdjibgn
 ---
 
 ## Sumário
